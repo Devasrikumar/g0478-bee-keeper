@@ -707,6 +707,29 @@ class StarfallGame {
       ctx.fillRect(x, h * 0.675, 12, 54);
     }
 
+    // Multiple winding cobblestone garden paths connecting hive, flowers, and shelters
+    const drawPath = (points) => {
+      ctx.save();
+      ctx.strokeStyle = "rgba(254, 243, 199, 0.45)";
+      ctx.lineWidth = 34;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(217, 119, 6, 0.22)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 16]);
+      ctx.beginPath();
+      points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawPath([{ x: 450, y: 300 }, { x: 290, y: 270 }, { x: 220, y: 260 }, { x: 115, y: 470 }]);
+    drawPath([{ x: 450, y: 300 }, { x: 610, y: 270 }, { x: 680, y: 260 }, { x: 785, y: 470 }]);
+    drawPath([{ x: 450, y: 300 }, { x: 450, y: 490 }, { x: 450, y: h }]);
+
     // Swaying garden flowers
     const flowers = [
       { x: 90, y: 505, r: 14, color: "#f43f5e", center: "#fde047" },
