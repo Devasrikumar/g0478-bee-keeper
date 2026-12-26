@@ -24,7 +24,7 @@ class StarfallGame {
     this.flowers = [];
     this.floatingTexts = [];
     this.flowerTimer = 1.8;
-    this.hive = new Hive(88, 128);
+    this.hive = new Hive(this.width / 2, this.height / 2);
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
@@ -72,11 +72,12 @@ class StarfallGame {
     this.flowers = [];
     this.floatingTexts = [];
     this.flowerTimer = 1.8;
-    this.hive = new Hive(88, 128);
+    this.hive = new Hive(this.width / 2, this.height / 2);
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
     this.player.reset();
+    this.hive.reset();
     for (let i = 0; i < 4; i++) this.spawnFlower();
     this.state = "playing";
     this.setOverlays("none");
@@ -306,6 +307,41 @@ class StarfallGame {
         if (p.kind === "shield") this.player.shieldActive = true;
         else this.player.rapidTimer = 8;
         this.sound.playPowerUp();
+      }
+    }
+
+    // Hazards (enemies & enemy projectiles) vs central beehive
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const dx = e.x - this.hive.x;
+      const dy = e.y - this.hive.y;
+      const hitDist = this.hive.radius + e.width * 0.4;
+      if (dx * dx + dy * dy < hitDist * hitDist) {
+        e.dead = true;
+        const dmg = e.isHeavy ? 20 : 12;
+        this.spawnExplosion(e.x, e.y, "#f43f5e", 18);
+        this.floatingTexts.push(new FloatingText(this.hive.x, this.hive.y - 68, `-${dmg} HIVE`, "#f43f5e"));
+        this.shakeTime = 0.22;
+        this.sound.playHit();
+        if (this.hive.takeDamage(dmg)) {
+          this.gameOver();
+          return;
+        }
+      }
+    }
+
+    for (const b of this.bullets) {
+      if (b.fromPlayer || b.dead) continue;
+      const dx = b.x - this.hive.x;
+      const dy = b.y - this.hive.y;
+      if (dx * dx + dy * dy < this.hive.radius * this.hive.radius) {
+        b.dead = true;
+        this.spawnExplosion(b.x, b.y, "#fb7185", 8);
+        this.sound.playHit();
+        if (this.hive.takeDamage(6)) {
+          this.gameOver();
+          return;
+        }
       }
     }
 

@@ -486,16 +486,39 @@ class Hive {
     this.x = x;
     this.y = y;
     this.radius = 40;
+    this.maxHp = 100;
+    this.hp = 100;
+    this.hitFlash = 0;
     this.pulse = 0;
+  }
+
+  reset() {
+    this.hp = this.maxHp;
+    this.hitFlash = 0;
+  }
+
+  takeDamage(amount) {
+    this.hp = Math.max(0, this.hp - amount);
+    this.hitFlash = 0.25;
+    return this.hp <= 0;
   }
 
   update(dt) {
     this.pulse += dt * 3.5;
+    if (this.hitFlash > 0) this.hitFlash -= dt;
   }
 
   draw(ctx, hasNectar = false) {
     ctx.save();
     ctx.translate(this.x, this.y);
+
+    // Hit flash ring when damaged
+    if (this.hitFlash > 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(244, 63, 94, 0.28)";
+      ctx.fill();
+    }
 
     // Glowing drop-off halo when bee is carrying nectar
     if (hasNectar) {
@@ -536,11 +559,29 @@ class Hive {
     ctx.closePath();
     ctx.fill();
 
+    // Health bar above hive
+    const barW = 74;
+    const barH = 9;
+    const ratio = Math.max(0, this.hp / this.maxHp);
+    const barColor = ratio > 0.55 ? "#22c55e" : ratio > 0.25 ? "#facc15" : "#f43f5e";
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(-barW / 2 - 2, -48, barW + 4, barH + 4, 6);
+    ctx.fill();
+
+    ctx.fillStyle = barColor;
+    if (ratio > 0) {
+      ctx.beginPath();
+      ctx.roundRect(-barW / 2, -46, barW * ratio, barH, 4);
+      ctx.fill();
+    }
+
     // Label
-    ctx.font = "bold 12px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "bold 11px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#422006";
-    ctx.fillText("HIVE", 0, -34);
+    ctx.fillText(`HIVE ${Math.ceil(this.hp)}%`, 0, -54);
 
     ctx.restore();
   }
