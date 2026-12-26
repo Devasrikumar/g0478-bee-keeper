@@ -23,6 +23,7 @@ class StarfallGame {
     this.particles = [];
     this.flowers = [];
     this.floatingTexts = [];
+    this.obstacles = [];
     this.flowerTimer = 1.8;
     this.hive = new Hive(this.width / 2, this.height / 2);
     this.carriedNectar = 0;
@@ -73,6 +74,7 @@ class StarfallGame {
     this.particles = [];
     this.flowers = [];
     this.floatingTexts = [];
+    this.obstacles = [];
     this.flowerTimer = 1.8;
     this.hive = new Hive(this.width / 2, this.height / 2);
     this.carriedNectar = 0;
@@ -85,6 +87,14 @@ class StarfallGame {
     this.flowers.push(new Flower(220, 260, { petal: "#f43f5e", center: "#fde047", points: 50 }));
     this.flowers.push(new Flower(680, 260, { petal: "#a855f7", center: "#fef08a", points: 60 }));
     this.flowers.push(new Flower(450, 490, { petal: "#facc15", center: "#92400e", points: 50 }));
+    // Garden obstacles that block the bee's movement
+    this.obstacles = [
+      new Obstacle(160, 145, "tree"),
+      new Obstacle(740, 145, "tree"),
+      new Obstacle(315, 360, "rock"),
+      new Obstacle(585, 360, "bush"),
+    ];
+    this.floatingTexts.push(new FloatingText(this.width / 2, 72, "Fly around rocks, bushes & trees!", "#fef08a"));
     this.state = "playing";
     this.setOverlays("none");
     this.syncHUD();
@@ -197,6 +207,20 @@ class StarfallGame {
     if (this.shakeTime > 0) this.shakeTime -= dt;
 
     this.player.update(dt, this.input);
+
+    // Block bee from passing through rocks, bushes, and trees
+    const beeRadius = this.player.width * 0.36;
+    for (const obs of this.obstacles) {
+      const dx = this.player.x - obs.x;
+      const dy = this.player.y - obs.y;
+      const minDist = beeRadius + obs.radius;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0 && dist < minDist) {
+        const push = minDist - dist;
+        this.player.x += (dx / dist) * push;
+        this.player.y += (dy / dist) * push;
+      }
+    }
 
     // Firing (Space or holding mouse/touch on canvas)
     if ((this.input.isDown("Space") || this.input.pointerDown) && this.player.cooldown <= 0) {
@@ -554,6 +578,7 @@ class StarfallGame {
     this.drawGardenBackground(ctx, performance.now() / 1000);
     this.stars.forEach((s) => s.draw(ctx));
     this.hive.draw(ctx, this.carriedNectar > 0);
+    this.obstacles.forEach((o) => o.draw(ctx));
     this.flowers.forEach((f) => f.draw(ctx));
     this.powerups.forEach((p) => p.draw(ctx, this.sprites));
     this.bullets.forEach((b) => b.draw(ctx));

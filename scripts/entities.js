@@ -587,6 +587,91 @@ class Hive {
   }
 }
 
+class Obstacle {
+  constructor(x, y, kind = "rock") {
+    this.x = x;
+    this.y = y;
+    this.kind = kind; // "rock" | "bush" | "tree"
+    this.radius = kind === "tree" ? 34 : kind === "bush" ? 28 : 24;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Soft ground shadow
+    ctx.fillStyle = "rgba(20, 83, 45, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, this.radius * 0.65, this.radius * 0.9, this.radius * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (this.kind === "rock") {
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-22, 10);
+      ctx.quadraticCurveTo(-24, -12, -4, -18);
+      ctx.quadraticCurveTo(18, -20, 24, 2);
+      ctx.quadraticCurveTo(20, 16, -22, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(226, 232, 240, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(-6, -8, 10, 5, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (this.kind === "bush") {
+      ctx.fillStyle = "#15803d";
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-12, 4, 15, 0, Math.PI * 2);
+      ctx.arc(12, 4, 15, 0, Math.PI * 2);
+      ctx.arc(0, -8, 17, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(-6, -10, 9, 0, Math.PI * 2);
+      ctx.arc(9, -3, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Little berries
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(-10, 2, 3, 0, Math.PI * 2);
+      ctx.arc(7, 6, 3, 0, Math.PI * 2);
+      ctx.arc(2, -12, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Tree trunk
+      ctx.fillStyle = "#78350f";
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-7, 2, 14, 28);
+      ctx.strokeRect(-7, 2, 14, 28);
+
+      // Leafy canopy
+      ctx.fillStyle = "#166534";
+      ctx.beginPath();
+      ctx.arc(-14, -4, 18, 0, Math.PI * 2);
+      ctx.arc(14, -4, 18, 0, Math.PI * 2);
+      ctx.arc(0, -18, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(-6, -22, 12, 0, Math.PI * 2);
+      ctx.arc(10, -12, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
@@ -596,3 +681,4 @@ window.Particle = Particle;
 window.Flower = Flower;
 window.FloatingText = FloatingText;
 window.Hive = Hive;
+window.Obstacle = Obstacle;
