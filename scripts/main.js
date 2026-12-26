@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     score: document.getElementById("score"),
     highScore: document.getElementById("high-score"),
     wave: document.getElementById("wave"),
+    nectar: document.getElementById("nectar"),
     lives: document.getElementById("lives"),
     powerupHud: document.getElementById("powerup-hud"),
     startOverlay: document.getElementById("start-overlay"),

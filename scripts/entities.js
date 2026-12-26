@@ -481,6 +481,71 @@ class FloatingText {
   }
 }
 
+class Hive {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = 40;
+    this.pulse = 0;
+  }
+
+  update(dt) {
+    this.pulse += dt * 3.5;
+  }
+
+  draw(ctx, hasNectar = false) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Glowing drop-off halo when bee is carrying nectar
+    if (hasNectar) {
+      const r = 48 + Math.sin(this.pulse) * 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Layered golden beehive skep
+    const tiers = [
+      { y: -18, rx: 20, ry: 9, color: "#fde047" },
+      { y: -8, rx: 27, ry: 10, color: "#facc15" },
+      { y: 3, rx: 32, ry: 11, color: "#eab308" },
+      { y: 15, rx: 29, ry: 11, color: "#ca8a04" },
+      { y: 26, rx: 22, ry: 8, color: "#a16207" },
+    ];
+    for (const t of tiers) {
+      ctx.fillStyle = t.color;
+      ctx.strokeStyle = "#713f12";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, t.y, t.rx, t.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Entrance arch
+    ctx.fillStyle = "#422006";
+    ctx.beginPath();
+    ctx.arc(0, 18, 9, Math.PI, 0);
+    ctx.lineTo(9, 26);
+    ctx.lineTo(-9, 26);
+    ctx.closePath();
+    ctx.fill();
+
+    // Label
+    ctx.font = "bold 12px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#422006";
+    ctx.fillText("HIVE", 0, -34);
+
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
@@ -489,3 +554,4 @@ window.PowerUp = PowerUp;
 window.Particle = Particle;
 window.Flower = Flower;
 window.FloatingText = FloatingText;
+window.Hive = Hive;

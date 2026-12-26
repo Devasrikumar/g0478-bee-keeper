@@ -24,6 +24,10 @@ class StarfallGame {
     this.flowers = [];
     this.floatingTexts = [];
     this.flowerTimer = 1.8;
+    this.hive = new Hive(88, 128);
+    this.carriedNectar = 0;
+    this.deliveredNectar = 0;
+    this.nectarGoal = 5;
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -56,6 +60,9 @@ class StarfallGame {
     this.score = 0;
     this.wave = startWave;
     this.waveKills = 0;
+    this.carriedNectar = 0;
+    this.deliveredNectar = 0;
+    this.nectarGoal = 4 + this.wave;
     this.spawnTimer = 0.6;
     this.shakeTime = 0;
     this.bullets = [];
@@ -65,6 +72,10 @@ class StarfallGame {
     this.flowers = [];
     this.floatingTexts = [];
     this.flowerTimer = 1.8;
+    this.hive = new Hive(88, 128);
+    this.carriedNectar = 0;
+    this.deliveredNectar = 0;
+    this.nectarGoal = 5;
     this.player.reset();
     for (let i = 0; i < 4; i++) this.spawnFlower();
     this.state = "playing";
@@ -129,6 +140,10 @@ class StarfallGame {
     this.ui.score.textContent = this.score.toLocaleString();
     this.ui.highScore.textContent = this.highScore.toLocaleString();
     this.ui.wave.textContent = String(this.wave);
+    if (this.ui.nectar) {
+      const carry = this.carriedNectar > 0 ? ` (+${this.carriedNectar})` : "";
+      this.ui.nectar.textContent = `${this.deliveredNectar} / ${this.nectarGoal}${carry}`;
+    }
     this.ui.lives.textContent = "♥".repeat(Math.max(0, this.player.lives)) || "—";
 
     const badges = [];
@@ -184,6 +199,7 @@ class StarfallGame {
     this.particles.forEach((p) => p.update(dt));
     this.flowers.forEach((f) => f.update(dt));
     this.floatingTexts.forEach((t) => t.update(dt));
+    this.hive.update(dt);
 
     // Keep garden populated with colorful nectar flowers
     this.flowerTimer -= dt;
@@ -202,9 +218,40 @@ class StarfallGame {
         if (f.collect()) {
           const pts = f.palette.points || 50;
           this.score += pts;
+          this.carriedNectar += 1;
           this.spawnExplosion(f.x, f.y, "#fde047", 14);
           this.floatingTexts.push(new FloatingText(f.x, f.y - 16, `+${pts} 🍯`, "#fef08a"));
           this.sound.playPowerUp();
+        }
+      }
+    }
+
+    // Return collected nectar to the hive to complete level objective
+    if (this.carriedNectar > 0) {
+      const hdx = this.hive.x - this.player.x;
+      const hdy = this.hive.y - this.player.y;
+      const hiveHit = this.hive.radius + this.player.width * 0.45;
+      if (hdx * hdx + hdy * hdy < hiveHit * hiveHit) {
+        const delivered = this.carriedNectar;
+        this.deliveredNectar += delivered;
+        this.carriedNectar = 0;
+        const bonus = delivered * 100;
+        this.score += bonus;
+        this.spawnExplosion(this.hive.x, this.hive.y, "#facc15", 20);
+        this.floatingTexts.push(new FloatingText(this.hive.x, this.hive.y - 46, `+${bonus} DELIVERED!`, "#fef08a"));
+        this.sound.playWave();
+
+        if (this.deliveredNectar >= this.nectarGoal) {
+          this.wave += 1;
+          this.waveKills = 0;
+          this.deliveredNectar = 0;
+          this.nectarGoal = 4 + this.wave;
+          this.floatingTexts.push(new FloatingText(this.width / 2, this.height / 2 - 40, `LEVEL ${this.wave}!`, "#4ade80"));
+          if (this.wave <= MAX_LEVELS && this.wave > this.unlockedLevel) {
+            this.unlockedLevel = this.wave;
+            localStorage.setItem(UNLOCK_KEY, String(this.unlockedLevel));
+            if (this.onProgressChange) this.onProgressChange(this.unlockedLevel);
+          }
         }
       }
     }
@@ -437,6 +484,7 @@ class StarfallGame {
 
     this.drawGardenBackground(ctx, performance.now() / 1000);
     this.stars.forEach((s) => s.draw(ctx));
+    this.hive.draw(ctx, this.carriedNectar > 0);
     this.flowers.forEach((f) => f.draw(ctx));
     this.powerups.forEach((p) => p.draw(ctx, this.sprites));
     this.bullets.forEach((b) => b.draw(ctx));
