@@ -127,6 +127,17 @@ class StarfallGame {
       new Obstacle(585, 220, "rock"),
     ];
     this.floatingTexts.push(new FloatingText(this.width / 2, 72, "Fly around rocks, bushes & trees!", "#fef08a"));
+    // Level 5 Final Challenge: combine wasps, moving hazards, wind, rain, timed flowers & nectar
+    if (this.wave >= 5) {
+      this.nectarGoal = 12;
+      this.timeRemaining = 75;
+      this.windStrength = 145;
+      this.nextWindIn = 4;
+      this.nextRainIn = 8;
+      this.spawnTimer = 0.5;
+      this.floatingTexts.push(new FloatingText(this.width / 2, 100, "FINAL CHALLENGE: TWILIGHT HIVE!", "#c084fc"));
+    }
+
     this.state = "playing";
     this.setOverlays("none");
     this.syncHUD();
@@ -160,6 +171,17 @@ class StarfallGame {
 
   resume() {
     if (this.state !== "paused") return;
+    // Level 5 Final Challenge: combine wasps, moving hazards, wind, rain, timed flowers & nectar
+    if (this.wave >= 5) {
+      this.nectarGoal = 12;
+      this.timeRemaining = 75;
+      this.windStrength = 145;
+      this.nextWindIn = 4;
+      this.nextRainIn = 8;
+      this.spawnTimer = 0.5;
+      this.floatingTexts.push(new FloatingText(this.width / 2, 100, "FINAL CHALLENGE: TWILIGHT HIVE!", "#c084fc"));
+    }
+
     this.state = "playing";
     this.lastTime = performance.now();
     this.sound.startAmbience();
