@@ -262,53 +262,122 @@ class Bullet {
 }
 
 class Enemy {
-  constructor(x, y, type, wave) {
+  constructor(x, y, type, wave, targetX = 450, targetY = 300) {
     this.x = x;
     this.y = y;
+    this.targetX = targetX;
+    this.targetY = targetY;
     this.type = type; // "scout" | "heavy"
     this.isHeavy = type === "heavy";
-    this.width = this.isHeavy ? 54 : 40;
-    this.height = this.isHeavy ? 54 : 40;
+    this.width = this.isHeavy ? 52 : 40;
+    this.height = this.isHeavy ? 42 : 34;
     this.hp = this.isHeavy ? 3 + Math.floor(wave / 3) : 1;
     this.maxHp = this.hp;
-    this.vy = this.isHeavy ? 60 + wave * 6 : 115 + wave * 12;
-    this.swayAmp = this.isHeavy ? 28 : 48;
-    this.swaySpeed = this.isHeavy ? 1.5 : 2.8;
+    this.speed = this.isHeavy ? 52 + wave * 6 : 82 + wave * 9;
     this.phase = Math.random() * Math.PI * 2;
-    this.baseX = x;
-    this.shootTimer = 1.1 + Math.random() * 1.8;
+    this.wingPhase = Math.random() * Math.PI * 2;
+    this.shootTimer = 1.4 + Math.random() * 1.8;
     this.points = this.isHeavy ? 250 : 100;
     this.dead = false;
   }
 
   update(dt, width, height) {
-    this.phase += this.swaySpeed * dt;
-    this.y += this.vy * dt;
-    this.x = Math.max(30, Math.min(width - 30, this.baseX + Math.sin(this.phase) * this.swayAmp));
+    this.phase += dt * 4.5;
+    this.wingPhase += dt * 32;
+
+    // Predictable straight-line approach toward the central beehive with gentle bob
+    const dx = this.targetX - this.x;
+    const dy = this.targetY - this.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    this.x += (dx / dist) * this.speed * dt;
+    this.y += (dy / dist) * this.speed * dt + Math.sin(this.phase) * 14 * dt;
+
     this.shootTimer -= dt;
-    if (this.y > height + 50) {
+    if (this.x < -80 || this.x > width + 80 || this.y < -80 || this.y > height + 80) {
       this.dead = true;
     }
   }
 
-  draw(ctx, sprites) {
-    const img = sprites.get(this.isHeavy ? "enemyHeavy" : "enemyScout");
-    if (img) {
-      ctx.drawImage(img, this.x - this.width / 2, this.y - this.height / 2, this.width, this.height);
-    } else {
-      ctx.fillStyle = this.isHeavy ? "#a855f7" : "#fb7185";
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.width / 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const facing = this.targetX >= this.x ? 1 : -1;
+    ctx.scale(facing * (this.isHeavy ? 1.25 : 1), this.isHeavy ? 1.25 : 1);
+
+    // Flapping cartoon wasp wings
+    const flap = Math.sin(this.wingPhase) * 0.55;
+    ctx.save();
+    ctx.translate(-2, -8);
+    ctx.rotate(-0.4 + flap);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.8)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(-4, -9, 10, 5.5, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Sharp stinger
+    ctx.fillStyle = "#1f2937";
+    ctx.beginPath();
+    ctx.moveTo(-14, -2);
+    ctx.lineTo(-22, 1);
+    ctx.lineTo(-14, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wasp abdomen
+    ctx.fillStyle = this.isHeavy ? "#f97316" : "#facc15";
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 16, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Stripes
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-7, -7);
+    ctx.lineTo(-7, 9);
+    ctx.moveTo(1, -9);
+    ctx.lineTo(1, 10);
+    ctx.stroke();
+
+    // Angry cartoon eye & eyebrow
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(9.5, -1.5, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    ctx.arc(10.5, -1.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(6.5, -5.5);
+    ctx.lineTo(13, -3.8);
+    ctx.stroke();
+
+    // Antenna
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(12, -7);
+    ctx.lineTo(18, -14);
+    ctx.stroke();
+
+    ctx.restore();
 
     if (this.isHeavy && this.hp < this.maxHp) {
       const barW = 40;
       const ratio = Math.max(0, this.hp / this.maxHp);
       ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-      ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 8, barW, 4);
+      ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 12, barW, 4);
       ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 8, barW * ratio, 4);
+      ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 12, barW * ratio, 4);
     }
   }
 }

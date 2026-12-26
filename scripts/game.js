@@ -291,12 +291,14 @@ class StarfallGame {
       this.sound.playShoot(rapid);
     }
 
-    // Spawning enemies
+    // Spawning cartoon wasps from garden edges along predictable paths toward the hive
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       const isHeavy = Math.random() < Math.min(0.45, 0.12 + this.wave * 0.04);
-      const x = 50 + Math.random() * (this.width - 100);
-      this.enemies.push(new Enemy(x, -40, isHeavy ? "heavy" : "scout", this.wave));
+      const fromTop = Math.random() < 0.5;
+      const x = fromTop ? 50 + Math.random() * (this.width - 100) : Math.random() < 0.5 ? -30 : this.width + 30;
+      const y = fromTop ? -35 : 80 + Math.random() * (this.height - 160);
+      this.enemies.push(new Enemy(x, y, isHeavy ? "heavy" : "scout", this.wave, this.hive.x, this.hive.y));
       this.spawnTimer = Math.max(0.42, 1.35 - this.wave * 0.08);
     }
 
