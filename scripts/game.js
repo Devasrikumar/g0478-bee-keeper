@@ -114,6 +114,8 @@ class StarfallGame {
     this.flowers.push(new Flower(220, 260, { petal: "#f43f5e", center: "#fde047", points: 50 }));
     this.flowers.push(new Flower(680, 260, { petal: "#a855f7", center: "#fef08a", points: 60 }));
     this.flowers.push(new Flower(450, 490, { petal: "#facc15", center: "#92400e", points: 50 }));
+    // Special Golden Bonus Flower
+    this.flowers.push(new Flower(450, 145, { petal: "#fde047", center: "#fff7ed", points: 200, golden: true }));
     this.pairTimer = 0;
     this.pairVisited = 0;
     this.selectTargetPair();
@@ -220,7 +222,12 @@ class StarfallGame {
       if (this.onProgressChange) this.onProgressChange(this.unlockedLevel);
     }
     if (this.ui.levelCompleteStats) {
-      this.ui.levelCompleteStats.textContent = `Score: ${this.score.toLocaleString()} • Nectar: ${this.deliveredNectar}/${this.nectarGoal} • Hive HP: ${Math.ceil(this.hive.hp)}%`;
+      // Calculate final star rating (1-3 stars) from score, remaining time, and hive health
+      let stars = 1;
+      if (this.hive.hp >= 50 && this.timeRemaining >= 15) stars = 2;
+      if (this.hive.hp >= 80 && this.timeRemaining >= 25 && this.score >= 500) stars = 3;
+      const starDisplay = "★".repeat(stars) + "☆".repeat(3 - stars);
+      this.ui.levelCompleteStats.textContent = `${starDisplay}  •  Score: ${this.score.toLocaleString()}  •  Time Left: ${Math.ceil(this.timeRemaining)}s  •  Hive HP: ${Math.ceil(this.hive.hp)}%`;
     }
     this.setOverlays("levelcomplete");
     this.syncHUD();

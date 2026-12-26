@@ -498,6 +498,7 @@ class Flower {
     this.swayPhase = Math.random() * Math.PI * 2;
     this.scale = 0.2;
     this.isTarget = false;
+    this.isGolden = Boolean(palette && palette.golden);
     this.closed = false;
     this.collecting = false;
     this.collectTimer = 0;
@@ -530,6 +531,16 @@ class Flower {
       ctx.globalAlpha = Math.max(0, this.collectTimer / 0.35);
     }
     ctx.scale(this.scale, this.scale);
+
+    // Golden flower bonus shimmer halo
+    if (this.isGolden && !this.collecting) {
+      ctx.save();
+      ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 26 + Math.sin(this.swayPhase * 4) * 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Pulsing golden ring for active pair target flowers
     if (this.isTarget && !this.collecting) {
