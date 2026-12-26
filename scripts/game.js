@@ -39,6 +39,9 @@ class StarfallGame {
     this.windStrength = 115;
     this.windTimer = 0;
     this.nextWindIn = 7;
+    this.rainTimer = 0;
+    this.nextRainIn = 12;
+    this.shelters = [new Shelter(115, 470), new Shelter(785, 470)];
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -101,6 +104,9 @@ class StarfallGame {
     this.windStrength = 115;
     this.windTimer = 0;
     this.nextWindIn = 7;
+    this.rainTimer = 0;
+    this.nextRainIn = 12;
+    this.shelters = [new Shelter(115, 470), new Shelter(785, 470)];
     this.player.reset();
     this.hive.reset();
     // Simple garden: 3 colorful flowers around the central hive
@@ -366,9 +372,28 @@ class StarfallGame {
     });
     this.powerups.forEach((p) => p.update(dt, this.height));
     this.particles.forEach((p) => p.update(dt));
-    this.flowers.forEach((f) => f.update(dt));
+    this.flowers.forEach((f) => {
+      f.closed = this.rainTimer > 0;
+      f.update(dt);
+    });
     this.floatingTexts.forEach((t) => t.update(dt));
     this.hive.update(dt);
+
+    // Periodic rain showers: flowers close while raining
+    if (this.rainTimer > 0) {
+      this.rainTimer -= dt;
+      if (this.rainTimer <= 0) {
+        this.rainTimer = 0;
+        this.nextRainIn = 14 + Math.random() * 6;
+        this.floatingTexts.push(new FloatingText(this.width / 2, 148, "Sun's out! Flowers open!", "#fde047"));
+      }
+    } else {
+      this.nextRainIn -= dt;
+      if (this.nextRainIn <= 0) {
+        this.rainTimer = 7;
+        this.floatingTexts.push(new FloatingText(this.width / 2, 148, "RAIN! Take shelter! 🌧", "#7dd3fc"));
+      }
+    }
 
     // Keep garden populated with colorful nectar flowers
     this.flowerTimer -= dt;
@@ -388,9 +413,9 @@ class StarfallGame {
       }
     }
 
-    // Worker bee collects nectar from flowers
+    // Worker bee collects nectar from open flowers
     for (const f of this.flowers) {
-      if (this.player.role !== "worker" || f.collecting || f.dead) continue;
+      if (this.player.role !== "worker" || f.closed || f.collecting || f.dead) continue;
       const dx = f.x - this.player.x;
       const dy = f.y - this.player.y;
       const hitDist = f.radius + this.player.width * 0.42;
@@ -727,6 +752,7 @@ class StarfallGame {
     this.leaves.forEach((l) => l.draw(ctx));
     this.butterflies.forEach((b) => b.draw(ctx));
     this.hive.draw(ctx, this.carriedNectar > 0);
+    this.shelters.forEach((s) => s.draw(ctx, this.rainTimer > 0));
     this.obstacles.forEach((o) => o.draw(ctx));
     this.flowers.forEach((f) => f.draw(ctx));
     this.powerups.forEach((p) => p.draw(ctx, this.sprites));
@@ -764,6 +790,33 @@ class StarfallGame {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#e0f2fe";
       ctx.fillText(label, this.width - 84, 26);
+      ctx.restore();
+    }
+
+    // Visual rain streaks & rain indicator pill
+    if (this.rainTimer > 0) {
+      const t = performance.now() / 1000;
+      ctx.save();
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 42; i++) {
+        const rx = ((i * 73 + t * 90) % (this.width + 40)) - 20;
+        const ry = ((i * 47 + t * 440) % (this.height + 40)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 8, ry + 18);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 130, 28, 14);
+      ctx.fill();
+      ctx.font = "bold 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText(`🌧 RAIN ${Math.ceil(this.rainTimer)}s`, 77, 26);
       ctx.restore();
     }
 

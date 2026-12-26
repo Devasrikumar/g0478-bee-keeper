@@ -498,6 +498,7 @@ class Flower {
     this.swayPhase = Math.random() * Math.PI * 2;
     this.scale = 0.2;
     this.isTarget = false;
+    this.closed = false;
     this.collecting = false;
     this.collectTimer = 0;
     this.dead = false;
@@ -557,22 +558,31 @@ class Flower {
     ctx.ellipse(8, 20, 7, 4, 0.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Petals
-    ctx.fillStyle = this.palette.petal;
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI * 2) / 6 + this.swayPhase * 0.1;
+    // Petals (folded into a bud during rain)
+    if (this.closed) {
+      ctx.fillStyle = this.palette.petal;
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * 12, Math.sin(a) * 12, 8.5, 0, Math.PI * 2);
+      ctx.ellipse(-4, -2, 6, 11, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(4, -2, 6, 11, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(0, -4, 6.5, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = this.palette.petal;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI * 2) / 6 + this.swayPhase * 0.1;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 12, Math.sin(a) * 12, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing nectar center
+      ctx.fillStyle = this.palette.center;
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = this.collecting ? 18 : 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Glowing nectar center
-    ctx.fillStyle = this.palette.center;
-    ctx.shadowColor = "#fde047";
-    ctx.shadowBlur = this.collecting ? 18 : 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    ctx.fill();
 
     ctx.restore();
   }
@@ -893,6 +903,52 @@ class FallingLeaf {
   }
 }
 
+class Shelter {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = 44;
+  }
+
+  draw(ctx, isRaining = false) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    if (isRaining) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Wooden posts
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(-26, -6, 6, 32);
+    ctx.fillRect(20, -6, 6, 32);
+
+    // Cozy leaf canopy roof
+    ctx.fillStyle = "#15803d";
+    ctx.strokeStyle = "#14532d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-36, -2);
+    ctx.quadraticCurveTo(0, -34, 36, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "bold 10px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fef9c3";
+    ctx.fillText("SHELTER", 0, -8);
+
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
@@ -905,3 +961,4 @@ window.Hive = Hive;
 window.Obstacle = Obstacle;
 window.Butterfly = Butterfly;
 window.FallingLeaf = FallingLeaf;
+window.Shelter = Shelter;
