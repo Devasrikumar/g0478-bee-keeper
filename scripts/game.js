@@ -1,5 +1,7 @@
 // Core game loop, spawning, collision handling, and HUD updates
 const STORAGE_KEY = "starfall_defender_highscore";
+const UNLOCK_KEY = "starfall_defender_unlocked_level";
+const MAX_LEVELS = 5;
 
 class StarfallGame {
   constructor(canvas, ui) {
@@ -23,6 +25,8 @@ class StarfallGame {
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
     this.highScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    this.unlockedLevel = Math.max(1, Math.min(MAX_LEVELS, Number(localStorage.getItem(UNLOCK_KEY) || 1)));
+    this.onProgressChange = null;
     this.wave = 1;
     this.waveKills = 0;
     this.spawnTimer = 0.8;
@@ -185,6 +189,11 @@ class StarfallGame {
             if (this.waveKills >= 8 + this.wave * 2) {
               this.wave += 1;
               this.waveKills = 0;
+              if (this.wave <= MAX_LEVELS && this.wave > this.unlockedLevel) {
+                this.unlockedLevel = this.wave;
+                localStorage.setItem(UNLOCK_KEY, String(this.unlockedLevel));
+                if (this.onProgressChange) this.onProgressChange(this.unlockedLevel);
+              }
               this.sound.playWave();
             }
           }

@@ -31,9 +31,31 @@ document.addEventListener("DOMContentLoaded", () => {
     soundToggleBtn.textContent = muted ? "OFF 🔇" : "ON 🔊";
   };
 
+  const levelCards = document.querySelectorAll(".level-card");
+
+  const syncLevelCards = () => {
+    levelCards.forEach((card) => {
+      const level = Number(card.dataset.level || 1);
+      const unlocked = level <= game.unlockedLevel;
+      card.disabled = !unlocked;
+      card.classList.toggle("locked", !unlocked);
+      card.setAttribute("aria-disabled", String(!unlocked));
+      const statusEl = card.querySelector(".level-status");
+      if (statusEl) {
+        statusEl.textContent = unlocked ? "Unlocked" : "🔒 Locked";
+      }
+    });
+  };
+
+  game.onProgressChange = syncLevelCards;
+  syncLevelCards();
+
   // Main menu buttons
   document.getElementById("start-btn").addEventListener("click", () => game.start(1));
-  document.getElementById("levels-btn").addEventListener("click", () => levelsOverlay.classList.add("visible"));
+  document.getElementById("levels-btn").addEventListener("click", () => {
+    syncLevelCards();
+    levelsOverlay.classList.add("visible");
+  });
   document.getElementById("howto-btn").addEventListener("click", () => howtoOverlay.classList.add("visible"));
   document.getElementById("sound-settings-btn").addEventListener("click", () => {
     syncMuteUI();
@@ -47,12 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("close-sound-btn").addEventListener("click", () => soundOverlay.classList.remove("visible"));
   document.getElementById("close-exit-btn").addEventListener("click", () => exitOverlay.classList.remove("visible"));
 
-  // Level selector buttons
-  document.querySelectorAll(".level-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const wave = Number(btn.dataset.wave || 1);
+  // Level selector cards
+  levelCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const level = Number(card.dataset.level || 1);
+      if (level > game.unlockedLevel) return;
       levelsOverlay.classList.remove("visible");
-      game.start(wave);
+      game.start(level);
     });
   });
 

@@ -69,14 +69,40 @@
 
       <!-- Levels Modal -->
       <section id="levels-overlay" class="overlay modal-overlay">
-        <div class="overlay-card garden-modal">
+        <div class="overlay-card garden-modal levels-modal">
           <h2>Select Level</h2>
-          <p class="subtitle">Start directly at any garden stage.</p>
-          <div class="level-grid">
-            <button class="level-btn" type="button" data-wave="1">1. Sunny Meadow</button>
-            <button class="level-btn" type="button" data-wave="2">2. Sunflower Patch</button>
-            <button class="level-btn" type="button" data-wave="3">3. Rose Garden</button>
-            <button class="level-btn" type="button" data-wave="4">4. Twilight Hive</button>
+          <p class="subtitle">Complete each garden level to unlock the next one.</p>
+          <div class="level-grid" id="level-grid">
+            <button class="level-card theme-meadow" type="button" data-level="1">
+              <span class="level-icon">🌻</span>
+              <span class="level-num">LEVEL 1</span>
+              <span class="level-name">Sunny Meadow</span>
+              <span class="level-status">Unlocked</span>
+            </button>
+            <button class="level-card theme-sunflower" type="button" data-level="2">
+              <span class="level-icon">🌼</span>
+              <span class="level-num">LEVEL 2</span>
+              <span class="level-name">Sunflower Patch</span>
+              <span class="level-status">🔒 Locked</span>
+            </button>
+            <button class="level-card theme-rose" type="button" data-level="3">
+              <span class="level-icon">🌹</span>
+              <span class="level-num">LEVEL 3</span>
+              <span class="level-name">Rose Garden</span>
+              <span class="level-status">🔒 Locked</span>
+            </button>
+            <button class="level-card theme-woods" type="button" data-level="4">
+              <span class="level-icon">🌲</span>
+              <span class="level-num">LEVEL 4</span>
+              <span class="level-name">Whispering Woods</span>
+              <span class="level-status">🔒 Locked</span>
+            </button>
+            <button class="level-card theme-twilight" type="button" data-level="5">
+              <span class="level-icon">🌙</span>
+              <span class="level-num">LEVEL 5</span>
+              <span class="level-name">Twilight Hive</span>
+              <span class="level-status">🔒 Locked</span>
+            </button>
           </div>
           <button id="close-levels-btn" class="secondary-btn" type="button">Back to Menu</button>
         </div>
