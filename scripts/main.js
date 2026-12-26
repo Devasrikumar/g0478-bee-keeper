@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     newRecord: document.getElementById("new-record"),
     muteBtn: document.getElementById("mute-btn"),
     pauseBtn: document.getElementById("pause-btn"),
+    roleBtn: document.getElementById("role-btn"),
   };
 
   const game = new StarfallGame(canvas, ui);
@@ -119,6 +120,10 @@ document.addEventListener("DOMContentLoaded", () => {
     game.start(next);
   });
   document.getElementById("levelcomplete-home-btn").addEventListener("click", () => game.goHome());
+
+  ui.roleBtn.addEventListener("click", () => {
+    game.switchRole();
+  });
 
   ui.pauseBtn.addEventListener("click", () => {
     if (game.state === "playing") game.pause();

@@ -53,6 +53,13 @@ class Player {
     this.invulnerable = 0;
     this.rapidTimer = 0;
     this.shieldActive = false;
+    this.role = "worker"; // "worker" | "guard"
+  }
+
+  toggleRole() {
+    this.role = this.role === "worker" ? "guard" : "worker";
+    this.speed = this.role === "worker" ? 370 : 320;
+    return this.role;
   }
 
   update(dt, input) {
@@ -168,13 +175,24 @@ class Player {
     ctx.fill();
 
     // Body
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#422006";
-    ctx.lineWidth = 2;
+    ctx.fillStyle = this.role === "guard" ? "#fbbf24" : "#facc15";
+    ctx.strokeStyle = this.role === "guard" ? "#1e3a8a" : "#422006";
+    ctx.lineWidth = this.role === "guard" ? 2.6 : 2;
     ctx.beginPath();
     ctx.ellipse(0, 1, 18, 13, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // Guard bee armored crest
+    if (this.role === "guard") {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(4, -12);
+      ctx.lineTo(14, -7);
+      ctx.lineTo(4, -4);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // Stripes
     ctx.strokeStyle = "#1f2937";

@@ -57,6 +57,10 @@ class StarfallGame {
       this.ui.muteBtn.textContent = muted ? "🔇" : "🔊";
     };
 
+    this.input.onRoleToggle = () => {
+      this.switchRole();
+    };
+
     this.sprites.loadAll();
     this.syncHUD();
     requestAnimationFrame((t) => this.loop(t));
@@ -113,6 +117,23 @@ class StarfallGame {
     this.syncHUD();
     this.sound.startAmbience();
     this.sound.playVictory();
+  }
+
+  switchRole() {
+    const role = this.player.toggleRole();
+    if (this.ui.roleBtn) {
+      this.ui.roleBtn.textContent = role === "guard" ? "🛡" : "🍯";
+      this.ui.roleBtn.title = role === "guard" ? "Guard Bee (Q to switch)" : "Worker Bee (Q to switch)";
+    }
+    this.floatingTexts.push(
+      new FloatingText(
+        this.player.x,
+        this.player.y - 34,
+        role === "guard" ? "GUARD BEE 🛡" : "WORKER BEE 🍯",
+        role === "guard" ? "#38bdf8" : "#facc15"
+      )
+    );
+    this.sound.playClick();
   }
 
   pause() {
@@ -278,10 +299,10 @@ class StarfallGame {
       }
     }
 
-    // Firing (Space or holding mouse/touch on canvas)
+    // Firing (Space or holding mouse/touch on canvas; Guard bee fires faster!)
     if ((this.input.isDown("Space") || this.input.pointerDown) && this.player.cooldown <= 0) {
-      const rapid = this.player.rapidTimer > 0;
-      this.player.cooldown = rapid ? 0.11 : 0.22;
+      const rapid = this.player.rapidTimer > 0 || this.player.role === "guard";
+      this.player.cooldown = rapid ? 0.11 : 0.24;
       if (rapid) {
         this.bullets.push(new Bullet(this.player.x - 10, this.player.y - 20, -640, true, "#facc15"));
         this.bullets.push(new Bullet(this.player.x + 10, this.player.y - 20, -640, true, "#facc15"));
@@ -335,9 +356,9 @@ class StarfallGame {
       }
     }
 
-    // Bee vs flower sprite collision & nectar collection
+    // Worker bee collects nectar from flowers
     for (const f of this.flowers) {
-      if (f.collecting || f.dead) continue;
+      if (this.player.role !== "worker" || f.collecting || f.dead) continue;
       const dx = f.x - this.player.x;
       const dy = f.y - this.player.y;
       const hitDist = f.radius + this.player.width * 0.42;

@@ -4,6 +4,7 @@ class InputManager {
     this.keys = new Set();
     this.onPauseToggle = null;
     this.onMuteToggle = null;
+    this.onRoleToggle = null;
 
     this.canvas = canvas;
     this.pointerActive = false;
@@ -19,6 +20,7 @@ class InputManager {
       if (!e.repeat) {
         if (code === "KeyP" && this.onPauseToggle) this.onPauseToggle();
         if (code === "KeyM" && this.onMuteToggle) this.onMuteToggle();
+        if (code === "KeyQ" && this.onRoleToggle) this.onRoleToggle();
       }
       this.keys.add(code);
     });
