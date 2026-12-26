@@ -107,9 +107,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Pause & Game Over buttons
-  document.getElementById("restart-btn").addEventListener("click", () => game.start(1));
+  document.getElementById("restart-btn").addEventListener("click", () => game.start(game.wave));
   document.getElementById("resume-btn").addEventListener("click", () => game.resume());
-  document.getElementById("restart-pause-btn").addEventListener("click", () => game.start(1));
+  document.getElementById("restart-pause-btn").addEventListener("click", () => game.start(game.wave));
+  document.getElementById("mainmenu-pause-btn").addEventListener("click", () => game.goHome());
 
   ui.pauseBtn.addEventListener("click", () => {
     if (game.state === "playing") game.pause();
