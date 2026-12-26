@@ -44,10 +44,10 @@ class StarfallGame {
     requestAnimationFrame((t) => this.loop(t));
   }
 
-  start() {
+  start(startWave = 1) {
     this.sound.unlock();
     this.score = 0;
-    this.wave = 1;
+    this.wave = startWave;
     this.waveKills = 0;
     this.spawnTimer = 0.6;
     this.shakeTime = 0;

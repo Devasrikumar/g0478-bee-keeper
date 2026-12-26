@@ -19,10 +19,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const game = new StarfallGame(canvas, ui);
 
-  document.getElementById("start-btn").addEventListener("click", () => game.start());
-  document.getElementById("restart-btn").addEventListener("click", () => game.start());
+  const levelsOverlay = document.getElementById("levels-overlay");
+  const howtoOverlay = document.getElementById("howto-overlay");
+  const soundOverlay = document.getElementById("sound-overlay");
+  const exitOverlay = document.getElementById("exit-overlay");
+  const soundToggleBtn = document.getElementById("sound-toggle-btn");
+
+  const syncMuteUI = () => {
+    const muted = game.sound.muted;
+    ui.muteBtn.textContent = muted ? "🔇" : "🔊";
+    soundToggleBtn.textContent = muted ? "OFF 🔇" : "ON 🔊";
+  };
+
+  // Main menu buttons
+  document.getElementById("start-btn").addEventListener("click", () => game.start(1));
+  document.getElementById("levels-btn").addEventListener("click", () => levelsOverlay.classList.add("visible"));
+  document.getElementById("howto-btn").addEventListener("click", () => howtoOverlay.classList.add("visible"));
+  document.getElementById("sound-settings-btn").addEventListener("click", () => {
+    syncMuteUI();
+    soundOverlay.classList.add("visible");
+  });
+  document.getElementById("exit-btn").addEventListener("click", () => exitOverlay.classList.add("visible"));
+
+  // Close buttons for menu modals
+  document.getElementById("close-levels-btn").addEventListener("click", () => levelsOverlay.classList.remove("visible"));
+  document.getElementById("close-howto-btn").addEventListener("click", () => howtoOverlay.classList.remove("visible"));
+  document.getElementById("close-sound-btn").addEventListener("click", () => soundOverlay.classList.remove("visible"));
+  document.getElementById("close-exit-btn").addEventListener("click", () => exitOverlay.classList.remove("visible"));
+
+  // Level selector buttons
+  document.querySelectorAll(".level-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const wave = Number(btn.dataset.wave || 1);
+      levelsOverlay.classList.remove("visible");
+      game.start(wave);
+    });
+  });
+
+  // Sound toggle in modal
+  soundToggleBtn.addEventListener("click", () => {
+    game.sound.unlock();
+    game.sound.toggleMute();
+    syncMuteUI();
+  });
+
+  // Pause & Game Over buttons
+  document.getElementById("restart-btn").addEventListener("click", () => game.start(1));
   document.getElementById("resume-btn").addEventListener("click", () => game.resume());
-  document.getElementById("restart-pause-btn").addEventListener("click", () => game.start());
+  document.getElementById("restart-pause-btn").addEventListener("click", () => game.start(1));
 
   ui.pauseBtn.addEventListener("click", () => {
     if (game.state === "playing") game.pause();
@@ -31,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   ui.muteBtn.addEventListener("click", () => {
     game.sound.unlock();
-    const muted = game.sound.toggleMute();
-    ui.muteBtn.textContent = muted ? "🔇" : "🔊";
+    game.sound.toggleMute();
+    syncMuteUI();
   });
 });
