@@ -35,6 +35,10 @@ class StarfallGame {
     this.pairWindow = 8;
     this.pairTimer = 0;
     this.pairVisited = 0;
+    this.windDir = 0; // -1 = left, 1 = right, 0 = calm
+    this.windStrength = 115;
+    this.windTimer = 0;
+    this.nextWindIn = 7;
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -93,6 +97,10 @@ class StarfallGame {
     this.pairWindow = 8;
     this.pairTimer = 0;
     this.pairVisited = 0;
+    this.windDir = 0; // -1 = left, 1 = right, 0 = calm
+    this.windStrength = 115;
+    this.windTimer = 0;
+    this.nextWindIn = 7;
     this.player.reset();
     this.hive.reset();
     // Simple garden: 3 colorful flowers around the central hive
@@ -287,6 +295,27 @@ class StarfallGame {
     if (this.shakeTime > 0) this.shakeTime -= dt;
 
     this.player.update(dt, this.input);
+
+    // Temporary wind gusts affecting bee movement
+    if (this.windTimer > 0) {
+      this.windTimer -= dt;
+      this.player.x += this.windDir * this.windStrength * dt;
+      const padX = this.player.width / 2 + 8;
+      this.player.x = Math.max(padX, Math.min(this.width - padX, this.player.x));
+      if (this.windTimer <= 0) {
+        this.windDir = 0;
+        this.nextWindIn = 8 + Math.random() * 5;
+      }
+    } else {
+      this.nextWindIn -= dt;
+      if (this.nextWindIn <= 0) {
+        this.windDir = Math.random() < 0.5 ? -1 : 1;
+        this.windTimer = 5;
+        this.floatingTexts.push(
+          new FloatingText(this.width / 2, 130, this.windDir > 0 ? "WIND GUST →" : "← WIND GUST", "#bae6fd")
+        );
+      }
+    }
 
     // Block bee from passing through rocks, bushes, and trees
     const beeRadius = this.player.width * 0.36;
@@ -708,6 +737,35 @@ class StarfallGame {
     }
     this.particles.forEach((p) => p.draw(ctx));
     this.floatingTexts.forEach((t) => t.draw(ctx));
+
+    // Visual wind streaks & directional indicator
+    if (this.windTimer > 0 && this.windDir !== 0) {
+      const t = performance.now() / 1000;
+      ctx.save();
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 10; i++) {
+        const rawX = ((t * 420 * this.windDir + i * 130) % (this.width + 120) + (this.width + 120)) % (this.width + 120) - 60;
+        const sy = 55 + ((i * 57) % (this.height - 110));
+        ctx.beginPath();
+        ctx.moveTo(rawX, sy);
+        ctx.lineTo(rawX + this.windDir * 52, sy);
+        ctx.stroke();
+      }
+
+      const label = this.windDir > 0 ? `💨 WIND → ${Math.ceil(this.windTimer)}s` : `← WIND ${Math.ceil(this.windTimer)}s 💨`;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(this.width - 156, 12, 144, 28, 14);
+      ctx.fill();
+      ctx.font = "bold 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillText(label, this.width - 84, 26);
+      ctx.restore();
+    }
 
     ctx.restore();
   }
