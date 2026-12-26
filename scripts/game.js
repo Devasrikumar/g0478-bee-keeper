@@ -81,7 +81,10 @@ class StarfallGame {
     this.timeRemaining = 90;
     this.player.reset();
     this.hive.reset();
-    for (let i = 0; i < 4; i++) this.spawnFlower();
+    // Simple garden: 3 colorful flowers around the central hive
+    this.flowers.push(new Flower(220, 260, { petal: "#f43f5e", center: "#fde047", points: 50 }));
+    this.flowers.push(new Flower(680, 260, { petal: "#a855f7", center: "#fef08a", points: 60 }));
+    this.flowers.push(new Flower(450, 490, { petal: "#facc15", center: "#92400e", points: 50 }));
     this.state = "playing";
     this.setOverlays("none");
     this.syncHUD();
