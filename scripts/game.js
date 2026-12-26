@@ -273,6 +273,109 @@ class StarfallGame {
     }
   }
 
+  drawGardenBackground(ctx, timeSec) {
+    const w = this.width;
+    const h = this.height;
+
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#38bdf8");
+    sky.addColorStop(0.55, "#bae6fd");
+    sky.addColorStop(1, "#fef9c3");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Sun glow
+    const sunGrad = ctx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, 190);
+    sunGrad.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+    sunGrad.addColorStop(0.45, "rgba(253, 224, 71, 0.35)");
+    sunGrad.addColorStop(1, "rgba(254, 249, 195, 0)");
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(w * 0.8, h * 0.18, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Drifting clouds
+    const drawCloud = (cx, cy, scale) => {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 46 * scale, 18 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 28 * scale, cy - 10 * scale, 30 * scale, 17 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - 26 * scale, cy - 3 * scale, 24 * scale, 14 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawCloud(((timeSec * 14 + 160) % (w + 180)) - 90, 92, 1.05);
+    drawCloud(((timeSec * 10 + 520) % (w + 180)) - 90, 66, 0.85);
+
+    // Far hill
+    const farHill = ctx.createLinearGradient(0, h * 0.55, 0, h);
+    farHill.addColorStop(0, "#4ade80");
+    farHill.addColorStop(1, "#16a34a");
+    ctx.fillStyle = farHill;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.68);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.52, w * 0.54, h * 0.65);
+    ctx.quadraticCurveTo(w * 0.78, h * 0.74, w, h * 0.6);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Near hill
+    const nearHill = ctx.createLinearGradient(0, h * 0.68, 0, h);
+    nearHill.addColorStop(0, "#22c55e");
+    nearHill.addColorStop(1, "#15803d");
+    ctx.fillStyle = nearHill;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.78);
+    ctx.quadraticCurveTo(w * 0.32, h * 0.65, w * 0.64, h * 0.76);
+    ctx.quadraticCurveTo(w * 0.84, h * 0.82, w, h * 0.72);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Picket fence
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillRect(0, h * 0.705, w, 7);
+    ctx.fillRect(0, h * 0.745, w, 7);
+    for (let x = 24; x < w; x += 56) {
+      ctx.fillRect(x, h * 0.675, 12, 54);
+    }
+
+    // Swaying garden flowers
+    const flowers = [
+      { x: 90, y: 505, r: 14, color: "#f43f5e", center: "#fde047" },
+      { x: 145, y: 490, r: 18, color: "#facc15", center: "#92400e" },
+      { x: 205, y: 515, r: 13, color: "#a855f7", center: "#fef08a" },
+      { x: 695, y: 512, r: 15, color: "#fb7185", center: "#fde047" },
+      { x: 755, y: 488, r: 19, color: "#fbbf24", center: "#78350f" },
+      { x: 815, y: 514, r: 13, color: "#38bdf8", center: "#fef9c3" },
+    ];
+    for (const f of flowers) {
+      const sway = Math.sin(timeSec * 1.8 + f.x * 0.03) * 5;
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y + 68);
+      ctx.quadraticCurveTo(f.x + sway * 0.4, f.y + 30, f.x + sway, f.y);
+      ctx.stroke();
+
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.arc(f.x + sway, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = f.center;
+      ctx.beginPath();
+      ctx.arc(f.x + sway, f.y, f.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   render() {
     const ctx = this.ctx;
     ctx.save();
@@ -283,6 +386,7 @@ class StarfallGame {
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
+    this.drawGardenBackground(ctx, performance.now() / 1000);
     this.stars.forEach((s) => s.draw(ctx));
     this.powerups.forEach((p) => p.draw(ctx, this.sprites));
     this.bullets.forEach((b) => b.draw(ctx));
