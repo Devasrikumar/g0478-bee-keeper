@@ -30,6 +30,9 @@ class StarfallGame {
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
     this.timeRemaining = 90;
+    this.pairWindow = 8;
+    this.pairTimer = 0;
+    this.pairVisited = 0;
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -81,12 +84,18 @@ class StarfallGame {
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
     this.timeRemaining = 90;
+    this.pairWindow = 8;
+    this.pairTimer = 0;
+    this.pairVisited = 0;
     this.player.reset();
     this.hive.reset();
     // Simple garden: 3 colorful flowers around the central hive
     this.flowers.push(new Flower(220, 260, { petal: "#f43f5e", center: "#fde047", points: 50 }));
     this.flowers.push(new Flower(680, 260, { petal: "#a855f7", center: "#fef08a", points: 60 }));
     this.flowers.push(new Flower(450, 490, { petal: "#facc15", center: "#92400e", points: 50 }));
+    this.pairTimer = 0;
+    this.pairVisited = 0;
+    this.selectTargetPair();
     // Garden obstacles that block the bee's movement
     this.obstacles = [
       new Obstacle(160, 145, "tree"),
@@ -162,6 +171,16 @@ class StarfallGame {
     if (this.ui.levelCompleteOverlay) {
       this.ui.levelCompleteOverlay.classList.toggle("visible", mode === "levelcomplete");
     }
+  }
+
+  selectTargetPair() {
+    const active = this.flowers.filter((f) => !f.collecting && !f.dead);
+    active.forEach((f) => (f.isTarget = false));
+    if (active.length < 2) return;
+    active[0].isTarget = true;
+    active[1].isTarget = true;
+    this.pairVisited = 0;
+    this.pairTimer = 0;
   }
 
   spawnFlower() {
@@ -297,6 +316,17 @@ class StarfallGame {
       this.flowerTimer = 2.4;
     }
 
+    // Active target pair countdown window
+    if (this.pairTimer > 0) {
+      this.pairTimer -= dt;
+      if (this.pairTimer <= 0) {
+        this.pairTimer = 0;
+        this.pairVisited = 0;
+        this.floatingTexts.push(new FloatingText(this.width / 2, 108, "Pair window expired!", "#fb7185"));
+        this.selectTargetPair();
+      }
+    }
+
     // Bee vs flower sprite collision & nectar collection
     for (const f of this.flowers) {
       if (f.collecting || f.dead) continue;
@@ -311,6 +341,24 @@ class StarfallGame {
           this.spawnExplosion(f.x, f.y, "#fde047", 14);
           this.floatingTexts.push(new FloatingText(f.x, f.y - 16, `+${pts} 🍯`, "#fef08a"));
           this.sound.playPowerUp();
+
+          if (f.isTarget) {
+            f.isTarget = false;
+            this.pairVisited += 1;
+            if (this.pairVisited === 1) {
+              this.pairTimer = this.pairWindow;
+              this.floatingTexts.push(new FloatingText(f.x, f.y - 38, `1/2! Next target: ${this.pairWindow}s`, "#38bdf8"));
+            } else if (this.pairVisited >= 2) {
+              this.pairTimer = 0;
+              this.pairVisited = 0;
+              this.score += 150;
+              this.carriedNectar += 1;
+              this.spawnExplosion(f.x, f.y, "#4ade80", 20);
+              this.floatingTexts.push(new FloatingText(this.width / 2, 110, "TWIN BLOOM +150!", "#4ade80"));
+              this.sound.playVictory();
+              this.selectTargetPair();
+            }
+          }
         }
       }
     }

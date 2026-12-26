@@ -384,6 +384,7 @@ class Flower {
     this.radius = 20;
     this.swayPhase = Math.random() * Math.PI * 2;
     this.scale = 0.2;
+    this.isTarget = false;
     this.collecting = false;
     this.collectTimer = 0;
     this.dead = false;
@@ -415,6 +416,19 @@ class Flower {
       ctx.globalAlpha = Math.max(0, this.collectTimer / 0.35);
     }
     ctx.scale(this.scale, this.scale);
+
+    // Pulsing golden ring for active pair target flowers
+    if (this.isTarget && !this.collecting) {
+      const pulseR = 28 + Math.sin(this.swayPhase * 3) * 4;
+      ctx.save();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Stem & leaf
     ctx.strokeStyle = "#15803d";
