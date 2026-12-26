@@ -40,7 +40,14 @@ class Player {
   reset() {
     this.x = this.boundsW / 2;
     this.y = this.boundsH - 80;
+    this.vx = 0;
+    this.vy = 0;
     this.speed = 340;
+    this.accel = 12;
+    this.facing = 1; // 1 = right, -1 = left
+    this.tilt = 0;
+    this.wingPhase = 0;
+    this.hoverPhase = 0;
     this.cooldown = 0;
     this.lives = 3;
     this.invulnerable = 0;
@@ -62,8 +69,25 @@ class Player {
       dy *= inv;
     }
 
-    this.x += dx * this.speed * dt;
-    this.y += dy * this.speed * dt;
+    // Smooth flying velocity interpolation
+    const targetVx = dx * this.speed;
+    const targetVy = dy * this.speed;
+    const blend = 1 - Math.exp(-this.accel * dt);
+    this.vx += (targetVx - this.vx) * blend;
+    this.vy += (targetVy - this.vy) * blend;
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    // Facing direction & smooth banking tilt
+    if (Math.abs(dx) > 0.1) this.facing = dx > 0 ? 1 : -1;
+    const targetTilt = (this.vx / this.speed) * 0.28 + (this.vy / this.speed) * 0.08 * this.facing;
+    this.tilt += (targetTilt - this.tilt) * Math.min(1, 10 * dt);
+
+    // Flapping wings (faster when flying) & gentle hover bob
+    const moveFactor = Math.min(1, Math.hypot(this.vx, this.vy) / this.speed);
+    this.wingPhase += dt * (28 + moveFactor * 16);
+    this.hoverPhase += dt * 4.5;
 
     const padX = this.width / 2 + 8;
     const padY = this.height / 2 + 8;
@@ -75,34 +99,120 @@ class Player {
     if (this.rapidTimer > 0) this.rapidTimer -= dt;
   }
 
-  draw(ctx, sprites) {
+  draw(ctx) {
     ctx.save();
     if (this.invulnerable > 0 && Math.floor(this.invulnerable * 14) % 2 === 0) {
       ctx.globalAlpha = 0.45;
     }
 
+    const bobY = Math.sin(this.hoverPhase) * 4;
+    ctx.translate(this.x, this.y + bobY);
+
     if (this.shieldActive) {
       ctx.beginPath();
-      ctx.arc(this.x, this.y, 34, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
       ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
       ctx.fill();
     }
 
-    const img = sprites.get("player");
-    if (img) {
-      ctx.drawImage(img, this.x - this.width / 2, this.y - this.height / 2, this.width, this.height);
-    } else {
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.moveTo(this.x, this.y - 22);
-      ctx.lineTo(this.x + 18, this.y + 20);
-      ctx.lineTo(this.x - 18, this.y + 20);
-      ctx.closePath();
-      ctx.fill();
-    }
+    ctx.rotate(this.tilt);
+    ctx.scale(this.facing, 1);
+
+    // Animated flapping wings
+    const flap = Math.sin(this.wingPhase) * 0.52;
+
+    ctx.save();
+    ctx.translate(-3, -9);
+    ctx.rotate(-0.45 + flap);
+    ctx.fillStyle = "rgba(224, 242, 254, 0.88)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.9)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(-6, -10, 12, 7.5, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(5, -8);
+    ctx.rotate(0.25 - flap * 0.9);
+    ctx.fillStyle = "rgba(240, 249, 255, 0.82)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(3, -9, 10.5, 6.5, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Cute stinger
+    ctx.fillStyle = "#1f2937";
+    ctx.beginPath();
+    ctx.moveTo(-16, -2);
+    ctx.lineTo(-24, 1);
+    ctx.lineTo(-16, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#422006";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 18, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Stripes
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-8, -9);
+    ctx.quadraticCurveTo(-10, 1, -8, 11);
+    ctx.moveTo(1, -11);
+    ctx.quadraticCurveTo(-1, 1, 1, 13);
+    ctx.stroke();
+
+    // Antennae
+    const antBob = Math.sin(this.hoverPhase * 1.6) * 2;
+    ctx.strokeStyle = "#422006";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(12, -8);
+    ctx.quadraticCurveTo(17, -17 + antBob, 21, -16 + antBob);
+    ctx.stroke();
+    ctx.fillStyle = "#422006";
+    ctx.beginPath();
+    ctx.arc(21, -16 + antBob, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rosy cheek
+    ctx.fillStyle = "rgba(251, 113, 133, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(10.5, 4, 3.2, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye & sparkle
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    ctx.arc(11.5, -2.5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(12.4, -3.5, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute smile
+    ctx.strokeStyle = "#422006";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(12, 3.2, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
     ctx.restore();
   }
 }
