@@ -69,8 +69,8 @@ class StarfallGame {
     this.waveKills = 0;
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
-    this.nectarGoal = 4 + this.wave;
-    this.timeRemaining = 90;
+    this.nectarGoal = 6 + this.wave * 2;
+    this.timeRemaining = 60;
     this.spawnTimer = 0.6;
     this.shakeTime = 0;
     this.bullets = [];
