@@ -27,12 +27,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const soundOverlay = document.getElementById("sound-overlay");
   const exitOverlay = document.getElementById("exit-overlay");
   const soundToggleBtn = document.getElementById("sound-toggle-btn");
+  const volumeSlider = document.getElementById("volume-slider");
+  const volumeValue = document.getElementById("volume-value");
 
   const syncMuteUI = () => {
     const muted = game.sound.muted;
     ui.muteBtn.textContent = muted ? "🔇" : "🔊";
     soundToggleBtn.textContent = muted ? "OFF 🔇" : "ON 🔊";
+    const pct = Math.round(game.sound.volume * 100);
+    volumeSlider.value = String(pct);
+    volumeValue.textContent = `${pct}%`;
   };
+
+  volumeSlider.addEventListener("input", () => {
+    game.sound.unlock();
+    const pct = Number(volumeSlider.value);
+    game.sound.setVolume(pct / 100);
+    volumeValue.textContent = `${pct}%`;
+  });
+
+  // Play crisp click sound on all buttons
+  document.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => game.sound.playClick());
+  });
 
   const levelCards = document.querySelectorAll(".level-card");
 

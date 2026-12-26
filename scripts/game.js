@@ -85,12 +85,14 @@ class StarfallGame {
     this.state = "playing";
     this.setOverlays("none");
     this.syncHUD();
-    this.sound.playWave();
+    this.sound.startAmbience();
+    this.sound.playVictory();
   }
 
   pause() {
     if (this.state !== "playing") return;
     this.state = "paused";
+    this.sound.stopAmbience();
     this.setOverlays("pause");
   }
 
@@ -98,16 +100,20 @@ class StarfallGame {
     if (this.state !== "paused") return;
     this.state = "playing";
     this.lastTime = performance.now();
+    this.sound.startAmbience();
     this.setOverlays("none");
   }
 
   goHome() {
     this.state = "start";
+    this.sound.stopAmbience();
     this.setOverlays("start");
   }
 
   gameOver() {
     this.state = "gameover";
+    this.sound.stopAmbience();
+    this.sound.playGameOver();
     const isRecord = this.score > this.highScore;
     if (isRecord) {
       this.highScore = this.score;

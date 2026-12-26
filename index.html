@@ -141,10 +141,15 @@
       <section id="sound-overlay" class="overlay modal-overlay">
         <div class="overlay-card garden-modal">
           <h2>Sound Settings</h2>
-          <p class="subtitle">Adjust sound effects for your session.</p>
+          <p class="subtitle">Adjust nature music, birds, buzzing, and sound effects.</p>
           <div class="setting-row">
-            <label for="sound-toggle-btn">Sound Effects</label>
+            <label for="sound-toggle-btn">Mute Audio</label>
             <button id="sound-toggle-btn" class="secondary-btn" type="button">ON 🔊</button>
+          </div>
+          <div class="setting-row">
+            <label for="volume-slider">Volume</label>
+            <input id="volume-slider" type="range" min="0" max="100" value="70" />
+            <span id="volume-value">70%</span>
           </div>
           <button id="close-sound-btn" class="primary-btn" type="button">Done</button>
         </div>
