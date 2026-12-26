@@ -949,6 +949,93 @@ class Shelter {
   }
 }
 
+class HelperBee {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.role = "guard"; // automatically complements the player's role
+    this.speed = 210;
+    this.cooldown = 0.4;
+    this.orbitAngle = 0;
+    this.wingPhase = 0;
+    this.carrying = false;
+  }
+
+  update(dt, playerRole, hive, flowers, enemies, onCollect, onDeliver, onShoot) {
+    this.role = playerRole === "worker" ? "guard" : "worker";
+    this.wingPhase += dt * 30;
+    if (this.cooldown > 0) this.cooldown -= dt;
+
+    if (this.role === "guard") {
+      // Orbit central hive and shoot nearest approaching wasp
+      this.orbitAngle += dt * 1.9;
+      const tx = hive.x + Math.cos(this.orbitAngle) * 76;
+      const ty = hive.y + Math.sin(this.orbitAngle) * 56;
+      this.x += (tx - this.x) * Math.min(1, 5 * dt);
+      this.y += (ty - this.y) * Math.min(1, 5 * dt);
+
+      if (this.cooldown <= 0 && enemies.length > 0) {
+        this.cooldown = 0.75;
+        if (onShoot) onShoot(this.x, this.y);
+      }
+    } else {
+      // AI Worker Bee collects open flowers and returns nectar to the hive
+      let target = null;
+      if (this.carrying) {
+        target = hive;
+      } else {
+        target = flowers.find((f) => !f.closed && !f.collecting && !f.dead) || hive;
+      }
+      const dx = target.x - this.x;
+      const dy = target.y - this.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (dist > 14) {
+        this.x += (dx / dist) * this.speed * dt;
+        this.y += (dy / dist) * this.speed * dt;
+      } else if (this.carrying && target === hive) {
+        this.carrying = false;
+        if (onDeliver) onDeliver(this.x, this.y);
+      } else if (!this.carrying && target !== hive && target.collect) {
+        if (target.collect()) {
+          this.carrying = true;
+          if (onCollect) onCollect(target);
+        }
+      }
+    }
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const flap = Math.sin(this.wingPhase) * 0.45;
+    ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(-4, -8, 8, 5, -0.35 + flap, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = this.role === "guard" ? "#38bdf8" : "#fde047";
+    ctx.strokeStyle = this.role === "guard" ? "#1e3a8a" : "#713f12";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (this.carrying) {
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(0, 11, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.font = "bold 9px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0f172a";
+    ctx.fillText(this.role === "guard" ? "GUARD" : "WORKER", 0, -14);
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
@@ -962,3 +1049,4 @@ window.Obstacle = Obstacle;
 window.Butterfly = Butterfly;
 window.FallingLeaf = FallingLeaf;
 window.Shelter = Shelter;
+window.HelperBee = HelperBee;

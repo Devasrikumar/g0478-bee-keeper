@@ -19,6 +19,7 @@ class StarfallGame {
     this.butterflies = Array.from({ length: 4 }, () => new Butterfly(this.width, this.height));
     this.leaves = Array.from({ length: 14 }, () => new FallingLeaf(this.width, this.height));
     this.player = new Player(this.width, this.height);
+    this.helperBee = new HelperBee(this.width / 2 + 76, this.height / 2);
     this.bullets = [];
     this.enemies = [];
     this.powerups = [];
@@ -378,6 +379,30 @@ class StarfallGame {
     });
     this.floatingTexts.forEach((t) => t.update(dt));
     this.hive.update(dt);
+    this.helperBee.update(
+      dt,
+      this.player.role,
+      this.hive,
+      this.flowers,
+      this.enemies,
+      (f) => {
+        this.score += f.palette.points || 50;
+        this.spawnExplosion(f.x, f.y, "#fde047", 10);
+        this.sound.playFlowerCollect();
+      },
+      () => {
+        this.deliveredNectar += 1;
+        this.score += 75;
+        this.spawnExplosion(this.hive.x, this.hive.y, "#facc15", 12);
+        this.floatingTexts.push(new FloatingText(this.hive.x, this.hive.y - 46, "ALLY +1 NECTAR", "#fde047"));
+        if (this.deliveredNectar >= this.nectarGoal && this.hive.hp > 0) {
+          this.levelComplete();
+        }
+      },
+      (x, y) => {
+        this.bullets.push(new Bullet(x, y - 10, -560, true, "#38bdf8"));
+      }
+    );
 
     // Periodic rain showers: flowers close while raining
     if (this.rainTimer > 0) {
@@ -782,6 +807,7 @@ class StarfallGame {
     this.bullets.forEach((b) => b.draw(ctx));
     this.enemies.forEach((e) => e.draw(ctx, this.sprites));
     if (this.state !== "gameover") {
+      this.helperBee.draw(ctx);
       this.player.draw(ctx, this.sprites);
     }
     this.particles.forEach((p) => p.draw(ctx));
