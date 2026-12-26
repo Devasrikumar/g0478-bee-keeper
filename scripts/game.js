@@ -12,7 +12,7 @@ class StarfallGame {
     this.ui = ui;
 
     this.sound = new SoundEngine();
-    this.input = new InputManager();
+    this.input = new InputManager(this.canvas);
     this.sprites = new SpriteManager();
 
     this.stars = Array.from({ length: 85 }, () => new Star(this.width, this.height));
@@ -128,8 +128,8 @@ class StarfallGame {
 
     this.player.update(dt, this.input);
 
-    // Firing
-    if (this.input.isDown("Space") && this.player.cooldown <= 0) {
+    // Firing (Space or holding mouse/touch on canvas)
+    if ((this.input.isDown("Space") || this.input.pointerDown) && this.player.cooldown <= 0) {
       const rapid = this.player.rapidTimer > 0;
       this.player.cooldown = rapid ? 0.11 : 0.22;
       if (rapid) {

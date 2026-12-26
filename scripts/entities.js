@@ -67,6 +67,16 @@ class Player {
       const inv = 1 / Math.SQRT2;
       dx *= inv;
       dy *= inv;
+    } else if (dx === 0 && dy === 0 && input.pointerActive) {
+      // Optional mouse / touch steering when no movement key is pressed
+      const tx = input.pointerX - this.x;
+      const ty = input.pointerY - this.y;
+      const dist = Math.hypot(tx, ty);
+      if (dist > 6) {
+        const strength = Math.min(1, dist / 60);
+        dx = (tx / dist) * strength;
+        dy = (ty / dist) * strength;
+      }
     }
 
     // Smooth flying velocity interpolation
