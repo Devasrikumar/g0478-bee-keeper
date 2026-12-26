@@ -17,22 +17,30 @@
 
       <div class="stats">
         <div class="stat">
+          <span class="stat-label">LEVEL</span>
+          <span id="wave" class="stat-value">1</span>
+        </div>
+        <div class="stat">
           <span class="stat-label">SCORE</span>
           <span id="score" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">BEST</span>
-          <span id="high-score" class="stat-value">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">WAVE</span>
-          <span id="wave" class="stat-value">1</span>
+          <span class="stat-label">TIME</span>
+          <span id="time-remaining" class="stat-value">01:30</span>
         </div>
         <div class="stat">
           <span class="stat-label">NECTAR</span>
           <span id="nectar" class="stat-value">0 / 5</span>
         </div>
         <div class="stat">
+          <span class="stat-label">HIVE</span>
+          <span id="hive-hp" class="stat-value">100%</span>
+        </div>
+        <div class="stat hidden">
+          <span class="stat-label">BEST</span>
+          <span id="high-score" class="stat-value">0</span>
+        </div>
+        <div class="stat hidden">
           <span class="stat-label">SHIELD</span>
           <span id="lives" class="stat-value hearts">♥♥♥</span>
         </div>
@@ -41,6 +49,8 @@
       <div class="controls">
         <button id="mute-btn" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
         <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">⏸</button>
+        <button id="restart-hud-btn" class="icon-btn" type="button" title="Restart Level" aria-label="Restart Game">↻</button>
+        <button id="home-btn" class="icon-btn" type="button" title="Main Menu" aria-label="Go Home">🏠</button>
       </div>
     </header>
 

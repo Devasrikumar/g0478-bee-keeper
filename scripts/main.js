@@ -6,7 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     score: document.getElementById("score"),
     highScore: document.getElementById("high-score"),
     wave: document.getElementById("wave"),
+    timeRemaining: document.getElementById("time-remaining"),
     nectar: document.getElementById("nectar"),
+    hiveHp: document.getElementById("hive-hp"),
     lives: document.getElementById("lives"),
     powerupHud: document.getElementById("powerup-hud"),
     startOverlay: document.getElementById("start-overlay"),
@@ -95,6 +97,14 @@ document.addEventListener("DOMContentLoaded", () => {
   ui.pauseBtn.addEventListener("click", () => {
     if (game.state === "playing") game.pause();
     else if (game.state === "paused") game.resume();
+  });
+
+  document.getElementById("restart-hud-btn").addEventListener("click", () => {
+    game.start(game.wave);
+  });
+
+  document.getElementById("home-btn").addEventListener("click", () => {
+    game.goHome();
   });
 
   ui.muteBtn.addEventListener("click", () => {

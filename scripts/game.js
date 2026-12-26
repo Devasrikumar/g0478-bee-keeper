@@ -28,6 +28,7 @@ class StarfallGame {
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
+    this.timeRemaining = 90;
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -63,6 +64,7 @@ class StarfallGame {
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
     this.nectarGoal = 4 + this.wave;
+    this.timeRemaining = 90;
     this.spawnTimer = 0.6;
     this.shakeTime = 0;
     this.bullets = [];
@@ -76,6 +78,7 @@ class StarfallGame {
     this.carriedNectar = 0;
     this.deliveredNectar = 0;
     this.nectarGoal = 5;
+    this.timeRemaining = 90;
     this.player.reset();
     this.hive.reset();
     for (let i = 0; i < 4; i++) this.spawnFlower();
@@ -96,6 +99,11 @@ class StarfallGame {
     this.state = "playing";
     this.lastTime = performance.now();
     this.setOverlays("none");
+  }
+
+  goHome() {
+    this.state = "start";
+    this.setOverlays("start");
   }
 
   gameOver() {
@@ -141,6 +149,15 @@ class StarfallGame {
     this.ui.score.textContent = this.score.toLocaleString();
     this.ui.highScore.textContent = this.highScore.toLocaleString();
     this.ui.wave.textContent = String(this.wave);
+    if (this.ui.timeRemaining) {
+      const secs = Math.max(0, Math.ceil(this.timeRemaining));
+      const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+      const ss = String(secs % 60).padStart(2, "0");
+      this.ui.timeRemaining.textContent = `${mm}:${ss}`;
+    }
+    if (this.ui.hiveHp) {
+      this.ui.hiveHp.textContent = `${Math.ceil(this.hive.hp)}%`;
+    }
     if (this.ui.nectar) {
       const carry = this.carriedNectar > 0 ? ` (+${this.carriedNectar})` : "";
       this.ui.nectar.textContent = `${this.deliveredNectar} / ${this.nectarGoal}${carry}`;
@@ -160,6 +177,13 @@ class StarfallGame {
   update(dt) {
     this.stars.forEach((s) => s.update(dt));
     if (this.state !== "playing") return;
+
+    this.timeRemaining -= dt;
+    if (this.timeRemaining <= 0) {
+      this.timeRemaining = 0;
+      this.gameOver();
+      return;
+    }
 
     if (this.shakeTime > 0) this.shakeTime -= dt;
 
