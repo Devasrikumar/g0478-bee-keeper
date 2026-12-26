@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" width="64" height="48">
+  <!-- Wings -->
+  <ellipse cx="26" cy="14" rx="11" ry="7" fill="#e0f2fe" fill-opacity="0.88" stroke="#bae6fd" stroke-width="1.5" transform="rotate(-22 26 14)" />
+  <ellipse cx="38" cy="14" rx="10" ry="6.5" fill="#e0f2fe" fill-opacity="0.82" stroke="#bae6fd" stroke-width="1.5" transform="rotate(20 38 14)" />
+  <!-- Stinger -->
+  <polygon points="8,26 16,23 16,29" fill="#1f2937" />
+  <!-- Body -->
+  <ellipse cx="32" cy="27" rx="17" ry="12" fill="#facc15" stroke="#422006" stroke-width="1.5" />
+  <!-- Stripes -->
+  <path d="M24,17 Q22,27 24,37" fill="none" stroke="#1f2937" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M33,15.5 Q31,27 33,38.5" fill="none" stroke="#1f2937" stroke-width="4.5" stroke-linecap="round" />
+  <!-- Eye & Smile -->
+  <circle cx="43" cy="24" r="2.6" fill="#111827" />
+  <circle cx="43.8" cy="23.2" r="0.9" fill="#ffffff" />
+  <path d="M41,30 Q43.5,32 46,29.5" fill="none" stroke="#422006" stroke-width="1.4" stroke-linecap="round" />
+  <!-- Antennae -->
+  <path d="M44,17 Q48,10 52,11" fill="none" stroke="#422006" stroke-width="1.6" stroke-linecap="round" />
+  <circle cx="52" cy="11" r="1.8" fill="#422006" />
+</svg>

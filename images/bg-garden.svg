@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#fef9c3" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="80%" cy="18%" r="28%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#fde047" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#fef9c3" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#16a34a" />
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky & Sun -->
+  <rect width="900" height="600" fill="url(#sky)" />
+  <rect width="900" height="600" fill="url(#sunGlow)" />
+  <circle cx="720" cy="108" r="46" fill="#fef08a" />
+
+  <!-- Soft Clouds -->
+  <g fill="#ffffff" fill-opacity="0.88">
+    <ellipse cx="160" cy="95" rx="54" ry="22" />
+    <ellipse cx="195" cy="82" rx="34" ry="20" />
+    <ellipse cx="130" cy="92" rx="28" ry="16" />
+
+    <ellipse cx="470" cy="70" rx="48" ry="18" />
+    <ellipse cx="505" cy="58" rx="30" ry="16" />
+    <ellipse cx="440" cy="68" rx="24" ry="13" />
+  </g>
+
+  <!-- Rolling Hills -->
+  <path d="M0,410 Q220,315 470,385 T900,360 L900,600 L0,600 Z" fill="url(#hillFar)" />
+  <path d="M0,465 Q280,385 560,455 T900,430 L900,600 L0,600 Z" fill="url(#hillNear)" />
+
+  <!-- Picket Fence -->
+  <g fill="#fef3c7" stroke="#d97706" stroke-opacity="0.25" stroke-width="1">
+    <rect x="0" y="422" width="900" height="8" />
+    <rect x="0" y="446" width="900" height="8" />
+    <rect x="30" y="405" width="14" height="58" rx="3" />
+    <rect x="85" y="405" width="14" height="58" rx="3" />
+    <rect x="140" y="405" width="14" height="58" rx="3" />
+    <rect x="195" y="405" width="14" height="58" rx="3" />
+    <rect x="250" y="405" width="14" height="58" rx="3" />
+    <rect x="305" y="405" width="14" height="58" rx="3" />
+    <rect x="580" y="405" width="14" height="58" rx="3" />
+    <rect x="635" y="405" width="14" height="58" rx="3" />
+    <rect x="690" y="405" width="14" height="58" rx="3" />
+    <rect x="745" y="405" width="14" height="58" rx="3" />
+    <rect x="800" y="405" width="14" height="58" rx="3" />
+    <rect x="855" y="405" width="14" height="58" rx="3" />
+  </g>
+
+  <!-- Bushes -->
+  <g fill="#166534">
+    <circle cx="48" cy="520" r="46" />
+    <circle cx="105" cy="535" r="38" />
+    <circle cx="805" cy="532" r="42" />
+    <circle cx="860" cy="518" r="50" />
+  </g>
+  <g fill="#15803d">
+    <circle cx="62" cy="528" r="34" />
+    <circle cx="842" cy="526" r="38" />
+  </g>
+
+  <!-- Flowers (left cluster) -->
+  <g>
+    <rect x="86" y="510" width="4" height="55" fill="#14532d" />
+    <circle cx="88" cy="508" r="14" fill="#f43f5e" />
+    <circle cx="88" cy="508" r="6" fill="#fde047" />
+
+    <rect x="138" y="495" width="4" height="65" fill="#14532d" />
+    <circle cx="140" cy="492" r="18" fill="#facc15" />
+    <circle cx="140" cy="492" r="8" fill="#92400e" />
+
+    <rect x="190" y="518" width="4" height="48" fill="#14532d" />
+    <circle cx="192" cy="516" r="13" fill="#a855f7" />
+    <circle cx="192" cy="516" r="5.5" fill="#fef08a" />
+  </g>
+
+  <!-- Flowers (right cluster) -->
+  <g>
+    <rect x="708" y="514" width="4" height="54" fill="#14532d" />
+    <circle cx="710" cy="512" r="15" fill="#fb7185" />
+    <circle cx="710" cy="512" r="6" fill="#fde047" />
+
+    <rect x="760" y="492" width="4" height="70" fill="#14532d" />
+    <circle cx="762" cy="488" r="20" fill="#fbbf24" />
+    <circle cx="762" cy="488" r="9" fill="#78350f" />
+
+    <rect x="816" y="516" width="4" height="52" fill="#14532d" />
+    <circle cx="818" cy="514" r="13" fill="#38bdf8" />
+    <circle cx="818" cy="514" r="5.5" fill="#fef9c3" />
+  </g>
+</svg>

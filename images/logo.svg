@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="shipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#0f172a" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.5" />
+  <polygon points="32,8 50,48 32,40 14,48" fill="url(#wingGrad)" />
+  <polygon points="32,12 41,44 32,38 23,44" fill="url(#shipGrad)" />
+  <ellipse cx="32" cy="27" rx="4" ry="7" fill="#0f172a" />
+  <ellipse cx="32" cy="26" rx="2.2" ry="4" fill="#7dd3fc" />
+  <polygon points="28,45 32,56 36,45" fill="#facc15" />
+</svg>

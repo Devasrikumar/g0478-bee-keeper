@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+  </defs>
+  <!-- Wings -->
+  <polygon points="32,12 58,48 44,50 32,36 20,50 6,48" fill="url(#wing)" stroke="#818cf8" stroke-width="1.5" />
+  <!-- Wing tips -->
+  <rect x="7" y="42" width="4" height="10" rx="2" fill="#38bdf8" />
+  <rect x="53" y="42" width="4" height="10" rx="2" fill="#38bdf8" />
+  <!-- Body -->
+  <polygon points="32,4 42,46 32,40 22,46" fill="url(#hull)" stroke="#e0f2fe" stroke-width="1" />
+  <!-- Cockpit -->
+  <ellipse cx="32" cy="24" rx="4.5" ry="9" fill="#0f172a" />
+  <ellipse cx="32" cy="23" rx="2.6" ry="5.5" fill="#7dd3fc" />
+  <!-- Thruster glow -->
+  <polygon points="27,44 32,58 37,44" fill="#fbbf24" />
+  <polygon points="29,44 32,53 35,44" fill="#fef08a" />
+</svg>
