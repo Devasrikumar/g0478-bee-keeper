@@ -265,6 +265,9 @@ class StarfallGame {
     if (this.player.rapidTimer > 0) {
       badges.push(`<span class="powerup-pill rapid">RAPID FIRE ${Math.ceil(this.player.rapidTimer)}s</span>`);
     }
+    if (this.player.speedBoostTimer > 0) {
+      badges.push(`<span class="powerup-pill">SPEED BOOST ${Math.ceil(this.player.speedBoostTimer)}s</span>`);
+    }
     this.ui.powerupHud.innerHTML = badges.join("");
   }
 
@@ -433,8 +436,9 @@ class StarfallGame {
             this.spawnExplosion(e.x, e.y, e.isHeavy ? "#c084fc" : "#fb7185", e.isHeavy ? 24 : 14);
             this.sound.playExplosion(e.isHeavy);
 
-            if (Math.random() < (e.isHeavy ? 0.38 : 0.12)) {
-              const kind = Math.random() < 0.5 ? "shield" : "rapid";
+            if (Math.random() < (e.isHeavy ? 0.45 : 0.2)) {
+              const kinds = ["speed", "bonus", "heal", "shield", "rapid"];
+              const kind = kinds[Math.floor(Math.random() * kinds.length)];
               this.powerups.push(new PowerUp(e.x, e.y, kind));
             }
 
@@ -461,8 +465,22 @@ class StarfallGame {
       const dy = p.y - this.player.y;
       if (dx * dx + dy * dy < 34 * 34) {
         p.dead = true;
-        if (p.kind === "shield") this.player.shieldActive = true;
-        else this.player.rapidTimer = 8;
+        if (p.kind === "shield") {
+          this.player.shieldActive = true;
+          this.floatingTexts.push(new FloatingText(p.x, p.y - 16, "SHIELD!", "#38bdf8"));
+        } else if (p.kind === "rapid") {
+          this.player.rapidTimer = 8;
+          this.floatingTexts.push(new FloatingText(p.x, p.y - 16, "RAPID FIRE!", "#facc15"));
+        } else if (p.kind === "speed") {
+          this.player.speedBoostTimer = 7;
+          this.floatingTexts.push(new FloatingText(p.x, p.y - 16, "SPEED BOOST ⚡", "#34d399"));
+        } else if (p.kind === "bonus") {
+          this.score += 250;
+          this.floatingTexts.push(new FloatingText(p.x, p.y - 16, "+250 BONUS ⭐", "#facc15"));
+        } else if (p.kind === "heal") {
+          this.hive.hp = Math.min(this.hive.maxHp, this.hive.hp + 25);
+          this.floatingTexts.push(new FloatingText(p.x, p.y - 16, "+25% HIVE HP 💚", "#4ade80"));
+        }
         this.sound.playPowerUp();
       }
     }

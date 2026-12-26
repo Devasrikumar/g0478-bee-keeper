@@ -52,6 +52,7 @@ class Player {
     this.lives = 3;
     this.invulnerable = 0;
     this.rapidTimer = 0;
+    this.speedBoostTimer = 0;
     this.shieldActive = false;
     this.role = "worker"; // "worker" | "guard"
   }
@@ -87,8 +88,9 @@ class Player {
     }
 
     // Smooth flying velocity interpolation
-    const targetVx = dx * this.speed;
-    const targetVy = dy * this.speed;
+    const effectiveSpeed = this.speedBoostTimer > 0 ? this.speed * 1.45 : this.speed;
+    const targetVx = dx * effectiveSpeed;
+    const targetVy = dy * effectiveSpeed;
     const blend = 1 - Math.exp(-this.accel * dt);
     this.vx += (targetVx - this.vx) * blend;
     this.vy += (targetVy - this.vy) * blend;
@@ -114,6 +116,7 @@ class Player {
     if (this.cooldown > 0) this.cooldown -= dt;
     if (this.invulnerable > 0) this.invulnerable -= dt;
     if (this.rapidTimer > 0) this.rapidTimer -= dt;
+    if (this.speedBoostTimer > 0) this.speedBoostTimer -= dt;
   }
 
   draw(ctx) {
@@ -416,15 +419,38 @@ class PowerUp {
   }
 
   draw(ctx, sprites) {
-    const img = sprites.get(this.kind === "shield" ? "powerupShield" : "powerupRapid");
-    if (img) {
-      ctx.drawImage(img, this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
-    } else {
-      ctx.fillStyle = this.kind === "shield" ? "#38bdf8" : "#facc15";
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 12, 0, Math.PI * 2);
-      ctx.fill();
+    if (this.kind === "shield" || this.kind === "rapid") {
+      const img = sprites.get(this.kind === "shield" ? "powerupShield" : "powerupRapid");
+      if (img) {
+        ctx.drawImage(img, this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
+        return;
+      }
     }
+
+    const styles = {
+      speed: { bg: "#064e3b", ring: "#34d399", label: "⚡" },
+      bonus: { bg: "#422006", ring: "#facc15", label: "⭐" },
+      heal: { bg: "#14532d", ring: "#4ade80", label: "💚" },
+      shield: { bg: "#0c4a6e", ring: "#38bdf8", label: "🛡" },
+      rapid: { bg: "#422006", ring: "#facc15", label: "🔥" },
+    };
+    const st = styles[this.kind] || styles.bonus;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.fillStyle = st.bg;
+    ctx.strokeStyle = st.ring;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "15px 'Segoe UI Emoji', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(st.label, 0, 1);
+    ctx.restore();
   }
 }
 
