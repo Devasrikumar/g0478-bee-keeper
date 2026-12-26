@@ -686,6 +686,100 @@ class Obstacle {
   }
 }
 
+class Butterfly {
+  constructor(width, height) {
+    this.boundsW = width;
+    this.boundsH = height;
+    const colors = ["#f472b6", "#38bdf8", "#a78bfa", "#fb923c"];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+    this.x = Math.random() * width;
+    this.y = 70 + Math.random() * (height - 160);
+    this.vx = (Math.random() < 0.5 ? 1 : -1) * (45 + Math.random() * 35);
+    this.phase = Math.random() * Math.PI * 2;
+    this.wingPhase = Math.random() * Math.PI * 2;
+  }
+
+  update(dt) {
+    this.phase += dt * 2.2;
+    this.wingPhase += dt * 16;
+    this.x += this.vx * dt;
+    this.y += Math.sin(this.phase) * 32 * dt;
+
+    if (this.x < -30) this.x = this.boundsW + 25;
+    if (this.x > this.boundsW + 30) this.x = -25;
+    if (this.y < 55) this.y = 55;
+    if (this.y > this.boundsH - 80) this.y = this.boundsH - 80;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.vx >= 0 ? 1 : -1, 1);
+    const flap = Math.abs(Math.sin(this.wingPhase)) * 0.85 + 0.15;
+
+    ctx.fillStyle = this.color;
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(-4, -5 * flap, 8, 6 * flap, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(-5, 4 * flap, 6, 4.5 * flap, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 2, 7, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+class FallingLeaf {
+  constructor(width, height) {
+    this.boundsW = width;
+    this.boundsH = height;
+    const colors = ["#4ade80", "#facc15", "#fb923c", "#a3e635"];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+    this.reset(true);
+  }
+
+  reset(randomY = false) {
+    this.x = Math.random() * this.boundsW;
+    this.y = randomY ? Math.random() * this.boundsH : -20;
+    this.vy = 28 + Math.random() * 26;
+    this.swayAmp = 18 + Math.random() * 22;
+    this.phase = Math.random() * Math.PI * 2;
+    this.angle = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 2.2;
+  }
+
+  update(dt) {
+    this.phase += dt * 1.8;
+    this.y += this.vy * dt;
+    this.x += Math.sin(this.phase) * this.swayAmp * dt;
+    this.angle += this.rotSpeed * dt;
+    if (this.y > this.boundsH + 24) this.reset(false);
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = 0.8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(20, 83, 45, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    ctx.lineTo(7, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
@@ -696,3 +790,5 @@ window.Flower = Flower;
 window.FloatingText = FloatingText;
 window.Hive = Hive;
 window.Obstacle = Obstacle;
+window.Butterfly = Butterfly;
+window.FallingLeaf = FallingLeaf;

@@ -16,6 +16,8 @@ class StarfallGame {
     this.sprites = new SpriteManager();
 
     this.stars = Array.from({ length: 85 }, () => new Star(this.width, this.height));
+    this.butterflies = Array.from({ length: 4 }, () => new Butterfly(this.width, this.height));
+    this.leaves = Array.from({ length: 14 }, () => new FallingLeaf(this.width, this.height));
     this.player = new Player(this.width, this.height);
     this.bullets = [];
     this.enemies = [];
@@ -96,12 +98,14 @@ class StarfallGame {
     this.pairTimer = 0;
     this.pairVisited = 0;
     this.selectTargetPair();
-    // Garden obstacles that block the bee's movement
+    // Garden obstacles that require precise movement around the hive
     this.obstacles = [
       new Obstacle(160, 145, "tree"),
       new Obstacle(740, 145, "tree"),
       new Obstacle(315, 360, "rock"),
       new Obstacle(585, 360, "bush"),
+      new Obstacle(315, 220, "bush"),
+      new Obstacle(585, 220, "rock"),
     ];
     this.floatingTexts.push(new FloatingText(this.width / 2, 72, "Fly around rocks, bushes & trees!", "#fef08a"));
     this.state = "playing";
@@ -245,6 +249,8 @@ class StarfallGame {
 
   update(dt) {
     this.stars.forEach((s) => s.update(dt));
+    this.butterflies.forEach((b) => b.update(dt));
+    this.leaves.forEach((l) => l.update(dt));
     if (this.state !== "playing") return;
 
     this.timeRemaining -= dt;
@@ -648,6 +654,8 @@ class StarfallGame {
 
     this.drawGardenBackground(ctx, performance.now() / 1000);
     this.stars.forEach((s) => s.draw(ctx));
+    this.leaves.forEach((l) => l.draw(ctx));
+    this.butterflies.forEach((b) => b.draw(ctx));
     this.hive.draw(ctx, this.carriedNectar > 0);
     this.obstacles.forEach((o) => o.draw(ctx));
     this.flowers.forEach((f) => f.draw(ctx));
