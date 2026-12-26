@@ -376,9 +376,116 @@ class Particle {
   }
 }
 
+class Flower {
+  constructor(x, y, palette) {
+    this.x = x;
+    this.y = y;
+    this.palette = palette || { petal: "#f43f5e", center: "#fde047", points: 50 };
+    this.radius = 20;
+    this.swayPhase = Math.random() * Math.PI * 2;
+    this.scale = 0.2;
+    this.collecting = false;
+    this.collectTimer = 0;
+    this.dead = false;
+  }
+
+  collect() {
+    if (this.collecting) return false;
+    this.collecting = true;
+    this.collectTimer = 0.35;
+    return true;
+  }
+
+  update(dt) {
+    this.swayPhase += dt * 2.4;
+    if (this.collecting) {
+      this.collectTimer -= dt;
+      this.scale += dt * 2.6;
+      if (this.collectTimer <= 0) this.dead = true;
+    } else if (this.scale < 1) {
+      this.scale = Math.min(1, this.scale + dt * 4);
+    }
+  }
+
+  draw(ctx) {
+    ctx.save();
+    const sway = Math.sin(this.swayPhase) * 3;
+    ctx.translate(this.x + sway, this.y);
+    if (this.collecting) {
+      ctx.globalAlpha = Math.max(0, this.collectTimer / 0.35);
+    }
+    ctx.scale(this.scale, this.scale);
+
+    // Stem & leaf
+    ctx.strokeStyle = "#15803d";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 8);
+    ctx.lineTo(0, 32);
+    ctx.stroke();
+
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.ellipse(-8, 22, 7, 4, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(8, 20, 7, 4, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Petals
+    ctx.fillStyle = this.palette.petal;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI * 2) / 6 + this.swayPhase * 0.1;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 12, Math.sin(a) * 12, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing nectar center
+    ctx.fillStyle = this.palette.center;
+    ctx.shadowColor = "#fde047";
+    ctx.shadowBlur = this.collecting ? 18 : 8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+class FloatingText {
+  constructor(x, y, text, color = "#fef08a") {
+    this.x = x;
+    this.y = y;
+    this.text = text;
+    this.color = color;
+    this.life = 0.75;
+    this.maxLife = 0.75;
+    this.dead = false;
+  }
+
+  update(dt) {
+    this.y -= 52 * dt;
+    this.life -= dt;
+    if (this.life <= 0) this.dead = true;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.life / this.maxLife);
+    ctx.font = "bold 18px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#422006";
+    ctx.fillText(this.text, this.x + 1, this.y + 1);
+    ctx.fillStyle = this.color;
+    ctx.fillText(this.text, this.x, this.y);
+    ctx.restore();
+  }
+}
+
 window.Star = Star;
 window.Player = Player;
 window.Bullet = Bullet;
 window.Enemy = Enemy;
 window.PowerUp = PowerUp;
 window.Particle = Particle;
+window.Flower = Flower;
+window.FloatingText = FloatingText;

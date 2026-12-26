@@ -21,6 +21,9 @@ class StarfallGame {
     this.enemies = [];
     this.powerups = [];
     this.particles = [];
+    this.flowers = [];
+    this.floatingTexts = [];
+    this.flowerTimer = 1.8;
 
     this.state = "start"; // start | playing | paused | gameover
     this.score = 0;
@@ -59,7 +62,11 @@ class StarfallGame {
     this.enemies = [];
     this.powerups = [];
     this.particles = [];
+    this.flowers = [];
+    this.floatingTexts = [];
+    this.flowerTimer = 1.8;
     this.player.reset();
+    for (let i = 0; i < 4; i++) this.spawnFlower();
     this.state = "playing";
     this.setOverlays("none");
     this.syncHUD();
@@ -96,6 +103,20 @@ class StarfallGame {
     this.ui.startOverlay.classList.toggle("visible", mode === "start");
     this.ui.pauseOverlay.classList.toggle("visible", mode === "pause");
     this.ui.gameoverOverlay.classList.toggle("visible", mode === "gameover");
+  }
+
+  spawnFlower() {
+    const palettes = [
+      { petal: "#f43f5e", center: "#fde047", points: 50 },
+      { petal: "#facc15", center: "#92400e", points: 50 },
+      { petal: "#a855f7", center: "#fef08a", points: 60 },
+      { petal: "#38bdf8", center: "#fef9c3", points: 50 },
+      { petal: "#fb923c", center: "#fef08a", points: 75 },
+    ];
+    const x = 64 + Math.random() * (this.width - 128);
+    const y = 90 + Math.random() * (this.height - 200);
+    const palette = palettes[Math.floor(Math.random() * palettes.length)];
+    this.flowers.push(new Flower(x, y, palette));
   }
 
   spawnExplosion(x, y, color, count = 16) {
@@ -161,6 +182,32 @@ class StarfallGame {
     });
     this.powerups.forEach((p) => p.update(dt, this.height));
     this.particles.forEach((p) => p.update(dt));
+    this.flowers.forEach((f) => f.update(dt));
+    this.floatingTexts.forEach((t) => t.update(dt));
+
+    // Keep garden populated with colorful nectar flowers
+    this.flowerTimer -= dt;
+    if (this.flowerTimer <= 0 && this.flowers.length < 6) {
+      this.spawnFlower();
+      this.flowerTimer = 2.4;
+    }
+
+    // Bee vs flower sprite collision & nectar collection
+    for (const f of this.flowers) {
+      if (f.collecting || f.dead) continue;
+      const dx = f.x - this.player.x;
+      const dy = f.y - this.player.y;
+      const hitDist = f.radius + this.player.width * 0.42;
+      if (dx * dx + dy * dy < hitDist * hitDist) {
+        if (f.collect()) {
+          const pts = f.palette.points || 50;
+          this.score += pts;
+          this.spawnExplosion(f.x, f.y, "#fde047", 14);
+          this.floatingTexts.push(new FloatingText(f.x, f.y - 16, `+${pts} 🍯`, "#fef08a"));
+          this.sound.playPowerUp();
+        }
+      }
+    }
 
     // Player bullets vs enemies
     for (const b of this.bullets) {
@@ -249,6 +296,8 @@ class StarfallGame {
     this.enemies = this.enemies.filter((e) => !e.dead);
     this.powerups = this.powerups.filter((p) => !p.dead);
     this.particles = this.particles.filter((p) => !p.dead);
+    this.flowers = this.flowers.filter((f) => !f.dead);
+    this.floatingTexts = this.floatingTexts.filter((t) => !t.dead);
 
     this.syncHUD();
   }
@@ -388,6 +437,7 @@ class StarfallGame {
 
     this.drawGardenBackground(ctx, performance.now() / 1000);
     this.stars.forEach((s) => s.draw(ctx));
+    this.flowers.forEach((f) => f.draw(ctx));
     this.powerups.forEach((p) => p.draw(ctx, this.sprites));
     this.bullets.forEach((b) => b.draw(ctx));
     this.enemies.forEach((e) => e.draw(ctx, this.sprites));
@@ -395,6 +445,7 @@ class StarfallGame {
       this.player.draw(ctx, this.sprites);
     }
     this.particles.forEach((p) => p.draw(ctx));
+    this.floatingTexts.forEach((t) => t.draw(ctx));
 
     ctx.restore();
   }
