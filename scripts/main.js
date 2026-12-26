@@ -14,6 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
     startOverlay: document.getElementById("start-overlay"),
     pauseOverlay: document.getElementById("pause-overlay"),
     gameoverOverlay: document.getElementById("gameover-overlay"),
+    levelCompleteOverlay: document.getElementById("levelcomplete-overlay"),
+    levelCompleteStats: document.getElementById("levelcomplete-stats"),
+    objectiveGuide: document.getElementById("objective-guide"),
     finalStats: document.getElementById("final-stats"),
     newRecord: document.getElementById("new-record"),
     muteBtn: document.getElementById("mute-btn"),
@@ -106,11 +109,16 @@ document.addEventListener("DOMContentLoaded", () => {
     syncMuteUI();
   });
 
-  // Pause & Game Over buttons
+  // Pause, Game Over & Level Complete buttons
   document.getElementById("restart-btn").addEventListener("click", () => game.start(game.wave));
   document.getElementById("resume-btn").addEventListener("click", () => game.resume());
   document.getElementById("restart-pause-btn").addEventListener("click", () => game.start(game.wave));
   document.getElementById("mainmenu-pause-btn").addEventListener("click", () => game.goHome());
+  document.getElementById("next-level-btn").addEventListener("click", () => {
+    const next = Math.min(5, game.wave + 1);
+    game.start(next);
+  });
+  document.getElementById("levelcomplete-home-btn").addEventListener("click", () => game.goHome());
 
   ui.pauseBtn.addEventListener("click", () => {
     if (game.state === "playing") game.pause();

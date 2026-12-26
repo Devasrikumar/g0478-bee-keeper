@@ -138,10 +138,30 @@ class StarfallGame {
     this.syncHUD();
   }
 
+  levelComplete() {
+    this.state = "levelcomplete";
+    this.sound.stopAmbience();
+    this.sound.playVictory();
+    const nextLevel = Math.min(MAX_LEVELS, this.wave + 1);
+    if (nextLevel > this.unlockedLevel) {
+      this.unlockedLevel = nextLevel;
+      localStorage.setItem(UNLOCK_KEY, String(this.unlockedLevel));
+      if (this.onProgressChange) this.onProgressChange(this.unlockedLevel);
+    }
+    if (this.ui.levelCompleteStats) {
+      this.ui.levelCompleteStats.textContent = `Score: ${this.score.toLocaleString()} • Nectar: ${this.deliveredNectar}/${this.nectarGoal} • Hive HP: ${Math.ceil(this.hive.hp)}%`;
+    }
+    this.setOverlays("levelcomplete");
+    this.syncHUD();
+  }
+
   setOverlays(mode) {
     this.ui.startOverlay.classList.toggle("visible", mode === "start");
     this.ui.pauseOverlay.classList.toggle("visible", mode === "pause");
     this.ui.gameoverOverlay.classList.toggle("visible", mode === "gameover");
+    if (this.ui.levelCompleteOverlay) {
+      this.ui.levelCompleteOverlay.classList.toggle("visible", mode === "levelcomplete");
+    }
   }
 
   spawnFlower() {
@@ -180,6 +200,17 @@ class StarfallGame {
     if (this.ui.nectar) {
       const carry = this.carriedNectar > 0 ? ` (+${this.carriedNectar})` : "";
       this.ui.nectar.textContent = `${this.deliveredNectar} / ${this.nectarGoal}${carry}`;
+    }
+    if (this.ui.objectiveGuide) {
+      const showGuide = this.state === "playing";
+      this.ui.objectiveGuide.classList.toggle("hidden", !showGuide);
+      if (showGuide) {
+        if (this.carriedNectar > 0) {
+          this.ui.objectiveGuide.textContent = `Step 2: Return to the central beehive to deliver nectar! (${this.deliveredNectar}/${this.nectarGoal})`;
+        } else {
+          this.ui.objectiveGuide.textContent = `Step 1: Fly to a colorful flower to collect nectar! (${this.deliveredNectar}/${this.nectarGoal})`;
+        }
+      }
     }
     this.ui.lives.textContent = "♥".repeat(Math.max(0, this.player.lives)) || "—";
 
@@ -299,17 +330,9 @@ class StarfallGame {
         this.floatingTexts.push(new FloatingText(this.hive.x, this.hive.y - 46, `+${bonus} DELIVERED!`, "#fef08a"));
         this.sound.playWave();
 
-        if (this.deliveredNectar >= this.nectarGoal) {
-          this.wave += 1;
-          this.waveKills = 0;
-          this.deliveredNectar = 0;
-          this.nectarGoal = 4 + this.wave;
-          this.floatingTexts.push(new FloatingText(this.width / 2, this.height / 2 - 40, `LEVEL ${this.wave}!`, "#4ade80"));
-          if (this.wave <= MAX_LEVELS && this.wave > this.unlockedLevel) {
-            this.unlockedLevel = this.wave;
-            localStorage.setItem(UNLOCK_KEY, String(this.unlockedLevel));
-            if (this.onProgressChange) this.onProgressChange(this.unlockedLevel);
-          }
+        if (this.deliveredNectar >= this.nectarGoal && this.hive.hp > 0) {
+          this.levelComplete();
+          return;
         }
       }
     }
